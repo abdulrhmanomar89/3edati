@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مولّد فاتورة عربي مجاني — اطبع أو حمّل PDF في دقيقة | عدتي</title>
+<meta name="description" content="مولّد فاتورة عربي مجاني يعمل في المتصفح: اكتب بيانات البائع والعميل والبنود، ويحسب الإجمالي والخصم والضريبة، ثم اطبع أو احفظ PDF في دقيقة. بدون تسجيل وبدون إرسال بياناتك لأي سيرفر.">
+<meta name="theme-color" content="#0f3d3e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f3d3e'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' fill='%23f4f1ea' font-family='Arial'%3E%D8%B9%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --ink:#12211f; --muted:#5a6b68; --bg:#f6f4ef; --card:#ffffff;
+    --brand:#0f3d3e; --brand-2:#12615f; --accent:#c8963e; --line:#e2ded4; --warn:#8a5a00;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.75;font-size:17px}
+  a{color:var(--brand-2)}
+  .wrap{max-width:820px;margin:0 auto;padding:0 18px}
+  header.site{background:var(--brand);color:#f4f1ea;padding:12px 0}
+  header.site .wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .brand{font-size:21px;font-weight:800;color:#f4f1ea;text-decoration:none;letter-spacing:.5px}
+  .crumb{font-size:13px;opacity:.85;color:#f4f1ea}
+  main{padding:26px 0 44px}
+  h1{font-size:28px;line-height:1.4;margin:0 0 10px;font-weight:800}
+  .lede{font-size:17px;color:var(--muted);margin:0 0 22px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:0 0 18px;box-shadow:0 1px 2px rgba(18,33,31,.05)}
+  .grid{display:grid;grid-template-columns:1fr;gap:14px}
+  @media(min-width:600px){.grid.two{grid-template-columns:1fr 1fr}.grid.three{grid-template-columns:1fr 1fr 1fr}}
+  .field{display:flex;flex-direction:column;gap:6px}
+  .field label{font-weight:700;font-size:15px}
+  .hint{font-weight:400;font-size:13px;color:var(--muted)}
+  input[type=text],input[type=number],input[type=date],textarea{
+    font:inherit;font-size:17px;padding:11px 13px;border:1px solid #cfc9bc;border-radius:10px;background:#fff;color:var(--ink);width:100%;min-height:46px;
+  }
+  textarea{min-height:80px;resize:vertical}
+  input:focus,textarea:focus{outline:2px solid var(--brand-2);outline-offset:1px;border-color:var(--brand-2)}
+  input[type=number]{-moz-appearance:textfield;appearance:textfield}
+  input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  h2.sec{font-size:19px;margin:22px 0 10px;font-weight:800}
+  .items{display:flex;flex-direction:column;gap:12px}
+  .item{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fbfaf7}
+  .item .rowTop{display:grid;grid-template-columns:1fr;gap:10px}
+  @media(min-width:600px){.item .rowTop{grid-template-columns:2.2fr .8fr 1fr 1fr auto;align-items:end}}
+  .item .amt{display:flex;flex-direction:column;gap:6px}
+  .item .amt .val{font-weight:800;font-size:17px;min-height:46px;display:flex;align-items:center}
+  .del{font:inherit;font-size:14px;background:#f3e7e7;color:#8f2b2b;border:1px solid #e3cfcf;border-radius:10px;cursor:pointer;padding:0 12px;min-height:46px}
+  .del:hover{background:#ecdcdc}
+  .ghost{font:inherit;font-size:15px;background:#f2efe8;color:var(--brand-2);border:1px solid var(--line);border-radius:10px;cursor:pointer;padding:10px 14px}
+  .ghost:hover{background:#e9e4d9}
+  .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+  button.primary{font:inherit;font-size:18px;font-weight:800;background:var(--brand);color:#f8f6f0;border:0;border-radius:12px;cursor:pointer;padding:14px 20px;min-height:52px}
+  button.primary:hover{background:var(--brand-2)}
+  .note{font-size:14px;color:var(--muted);margin:14px 0 0;background:#f4f1ea;border-radius:10px;padding:10px 12px}
+  .err{color:#a12b2b;font-size:15px;margin:10px 0 0;display:none}
+  .totals{margin-top:16px;border-top:1px dashed var(--line);padding-top:14px;display:grid;grid-template-columns:1fr;gap:12px}
+  @media(min-width:600px){.totals{grid-template-columns:1fr 1fr 1fr}}
+
+  /* ---- invoice document ---- */
+  .doc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;margin:0 0 18px;box-shadow:0 2px 8px rgba(18,33,31,.06);max-width:210mm}
+  .doc .head{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;border-bottom:2px solid var(--brand);padding-bottom:12px;margin-bottom:14px}
+  .doc .seller{font-size:24px;font-weight:800;color:var(--brand);line-height:1.3}
+  .doc .doctitle{font-size:15px;color:var(--muted);font-weight:700}
+  .doc .meta{display:flex;gap:22px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin-bottom:14px}
+  .doc .meta b{color:var(--ink);font-weight:700}
+  .doc .client{background:#f6f4ef;border-radius:10px;padding:10px 12px;margin-bottom:16px;font-size:15px}
+  .doc .client .name{font-weight:800;font-size:17px}
+  .doc table{width:100%;border-collapse:collapse;font-size:14.5px}
+  .doc thead th{background:var(--brand);color:#f8f6f0;text-align:right;padding:9px 8px;font-weight:700;font-size:14px}
+  .doc tbody td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  .doc tbody td.num{white-space:nowrap;font-variant-numeric:tabular-nums}
+  .doc .sums{margin-top:14px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+  .doc .sums .srow{display:flex;justify-content:space-between;gap:18px;width:100%;max-width:320px;font-size:15px}
+  .doc .sums .srow.total{border-top:2px solid var(--brand);padding-top:8px;margin-top:4px;font-weight:800;font-size:18px;color:var(--brand)}
+  .doc .notes{margin-top:16px;font-size:14px;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px}
+  .doc .stamp{margin-top:18px;font-size:12px;color:#9aa5a2;text-align:left}
+
+  .faq h2{font-size:22px;margin:30px 0 12px}
+  .faq h3{font-size:17px;margin:18px 0 4px;font-weight:800}
+  .faq p{margin:0}
+  footer.site{border-top:1px solid var(--line);padding:18px 0 104px;color:var(--muted);font-size:14px}
+
+  @media print{
+    @page{size:A4;margin:14mm}
+    body{background:#fff;font-size:12pt}
+    header.site, .controls, .faq, footer.site, .noprint{display:none !important}
+    main{padding:0}
+    .wrap{max-width:none;padding:0}
+    h1, .lede{display:none}
+    .doc{border:0;box-shadow:none;border-radius:0;padding:0;margin:0;max-width:none}
+    .doc thead th{background:#eee !important;color:#000 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .doc tbody tr{page-break-inside:avoid}
+    .doc .sums .srow.total{color:#000}
+  }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="../">عدتي</a>
+    <span class="crumb">مولّد فاتورة عربي</span>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>مولّد فاتورة عربي</h1>
+    <p class="lede">اكتب بيانات البائع والعميل وبنود الفاتورة، والإجمالي بيتحسب لوحده.<br>اطبعها أو احفظها PDF من المتصفح مباشرة، من غير تسجيل ومن غير أي إرسال لأي سيرفر.</p>
+
+    <form class="card controls" id="invoiceForm" novalidate>
+      <div class="grid two">
+        <div class="field">
+          <label for="seller">اسم النشاط أو البائع</label>
+          <input id="seller" type="text" placeholder="مثال: مؤسسة النور للتجارة" autocomplete="organization">
+        </div>
+        <div class="field">
+          <label for="invNo">رقم الفاتورة</label>
+          <input id="invNo" type="text" inputmode="text">
+        </div>
+        <div class="field">
+          <label for="invDate">التاريخ</label>
+          <input id="invDate" type="date">
+        </div>
+        <div class="field">
+          <label for="client">اسم العميل</label>
+          <input id="client" type="text" placeholder="مثال: شركة الأمل" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="clientPhone">رقم تليفون العميل <span class="hint">(اختياري)</span></label>
+          <input id="clientPhone" type="text" inputmode="tel" placeholder="01xxxxxxxxx">
+        </div>
+      </div>
+
+      <h2 class="sec">بنود الفاتورة</h2>
+      <div class="items" id="items"></div>
+      <div style="margin-top:12px"><button type="button" class="ghost" id="addItem">+ إضافة بند</button></div>
+
+      <div class="totals">
+        <div class="field">
+          <label for="discount">الخصم (جنيه) <span class="hint">(اختياري)</span></label>
+          <input id="discount" type="number" inputmode="decimal" min="0" step="0.01" value="0">
+        </div>
+        <div class="field">
+          <label for="tax">الضريبة (٪)</label>
+          <input id="tax" type="number" inputmode="decimal" min="0" max="100" step="0.01" value="0">
+        </div>
+        <div class="field">
+          <label>الإجمالي</label>
+          <div class="amt"><span class="val" id="grandTotal" style="font-weight:800;font-size:19px;min-height:46px;display:flex;align-items:center">0.00 جنيه</span></div>
+        </div>
+      </div>
+
+      <div class="field" style="margin-top:14px">
+        <label for="notes">ملاحظات <span class="hint">(اختياري)</span></label>
+        <textarea id="notes" placeholder="شروط الدفع، مدة التسليم، أو أي ملاحظة تظهر في آخر الفاتورة."></textarea>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="primary" id="printBtn">اطبع أو احفظ PDF</button>
+        <button type="button" class="ghost" id="resetBtn">ابدأ فاتورة جديدة</button>
+      </div>
+      <p class="err" id="err"></p>
+      <p class="note">الفاتورة بتتولد على جهازك، ومفيش أي بيانات بتتبعت لأي سيرفر.</p>
+    </form>
+
+    <section class="doc" id="doc" aria-live="polite">
+      <div class="head">
+        <div>
+          <div class="seller" id="dSeller">اسم النشاط أو البائع</div>
+          <div class="doctitle">فاتورة</div>
+        </div>
+      </div>
+      <div class="meta">
+        <div>رقم الفاتورة: <b id="dNo">—</b></div>
+        <div>التاريخ: <b id="dDate">—</b></div>
+      </div>
+      <div class="client">
+        <div>السيد/ة: <span class="name" id="dClient">—</span></div>
+        <div id="dPhoneWrap" style="display:none">تليفون: <span id="dPhone"></span></div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:38px">#</th>
+            <th>الوصف</th>
+            <th style="width:70px">الكمية</th>
+            <th style="width:110px">سعر الوحدة</th>
+            <th style="width:120px">القيمة</th>
+          </tr>
+        </thead>
+        <tbody id="dItems"></tbody>
+      </table>
+      <div class="sums">
+        <div class="srow"><span>المجموع الفرعي</span><span id="dSub">0.00 جنيه</span></div>
+        <div class="srow" id="dDiscRow" style="display:none"><span>الخصم</span><span id="dDisc">0.00 جنيه</span></div>
+        <div class="srow" id="dTaxRow" style="display:none"><span id="dTaxLbl">الضريبة</span><span id="dTax">0.00 جنيه</span></div>
+        <div class="srow total"><span>الإجمالي</span><span id="dTotal">0.00 جنيه</span></div>
+      </div>
+      <div class="notes" id="dNotesWrap" style="display:none"><b>ملاحظات:</b> <span id="dNotes"></span></div>
+      <div class="stamp">صدرت من عدتي — 3edati</div>
+    </section>
+
+    <section class="faq">
+      <h2>أسئلة شائعة</h2>
+
+      <h3>هل الفاتورة دي قانونية؟</h3>
+      <p>الفاتورة هنا مستند بسيط يوثّق الاتفاق بينك وبين العميل: البنود والأسعار والإجمالي. مش فاتورة ضريبية ومش إيصال ضريبي، ومش بديل عن أي مستند رسمي. أما هل نشاطك ملزم بإصدار فاتورة ضريبية رسمية، فده بيعتمد على تسجيلك في مصلحة الضرائب وعلى قواعد الضريبة المصرية السارية، والأداة دي مش بتحدد ده ولا بتفتي فيه.</p>
+
+      <h3>هل أحتاج تسجيل أو حساب؟</h3>
+      <p>لا. مفيش تسجيل ولا حساب ولا تسجيل دخول. الصفحة شغالة في المتصفح على طول، وتقدر تستخدمها من الموبايل أو الكمبيوتر.</p>
+
+      <h3>هل فيه علامة مائية على الفاتورة؟</h3>
+      <p>لا. اللي بيطلع في الطباعة أو ملف الـ PDF هو الفاتورة نفسها بس، من غير أزرار الصفحة ومن غير أي علامة مائية.</p>
+
+      <h3>هل ينفع أعدّل الفاتورة بعدين؟</h3>
+      <p>أيوه، أي خانة بتعدّلها بتحدّث الفاتورة على طول قبل الطباعة. الصفحة مش بتحتفظ بالفاتورة بعد ما تقفلها، فاحفظ نسخة PDF من أي فاتورة محتاج ترجع لها.</p>
+    </section>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap"><a href="../">عدتي</a> — أدوات مجانية، بدون تسجيل. · <a href="../overtime/">حاسبة الأوفر تايم</a></div>
+</footer>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var sellerEl=$('seller'), invNoEl=$('invNo'), dateEl=$('invDate'), clientEl=$('client'), phoneEl=$('clientPhone'),
+      discEl=$('discount'), taxEl=$('tax'), notesEl=$('notes'), itemsEl=$('items'), errEl=$('err'),
+      printBtn=$('printBtn'), resetBtn=$('resetBtn'), addBtn=$('addItem');
+
+  var items = [{desc:'', qty:'1', price:''}];
+  var seqKey = '3edati_invoice_seq';
+
+  function fmt(n){
+    if(typeof n !== 'number' || !isFinite(n)) n = 0;
+    return new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n) + ' جنيه';
+  }
+  function fmtNum(n){
+    if(typeof n !== 'number' || !isFinite(n)) n = 0;
+    return new Intl.NumberFormat('en-US',{maximumFractionDigits:2}).format(n);
+  }
+  function num(v){
+    var s = String(v==null?'':v).replace(/[\u0660-\u0669]/g,function(d){return String(d.charCodeAt(0)-0x0660);}).replace(/[,\u066C\s]/g,'').trim();
+    if(s==='') return 0;
+    var n = parseFloat(s);
+    return isFinite(n) ? n : NaN;
+  }
+  function pad(n){ return (n<10?'00':n<100?'0':'') + n; }
+  function nextNumber(){
+    var y = new Date().getFullYear();
+    var seq = 1;
+    try{ seq = parseInt(localStorage.getItem(seqKey) || '0', 10) + 1; if(!isFinite(seq) || seq < 1) seq = 1; localStorage.setItem(seqKey, String(seq)); }catch(e){ seq = 1; }
+    return 'INV-' + y + '-' + pad(seq);
+  }
+  function todayISO(){
+    var d = new Date();
+    return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
+  }
+  function prettyDate(iso){
+    if(!iso) return '—';
+    var parts = iso.split('-');
+    if(parts.length !== 3) return iso;
+    var months = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+    var m = parseInt(parts[1],10), d = parseInt(parts[2],10);
+    if(!m || m<1 || m>12) return iso;
+    return d + ' ' + months[m-1] + ' ' + parts[0];
+  }
+
+  function renderEditor(){
+    var html = '';
+    for(var i=0;i<items.length;i++){
+      var it = items[i];
+      html += '<div class="item" data-i="'+i+'">'
+        + '<div class="rowTop">'
+        + '<div class="field"><label>الوصف</label><input type="text" class="i-desc" value="'+esc(it.desc)+'" placeholder="مثال: صيانة ماكينة"></div>'
+        + '<div class="field"><label>الكمية</label><input type="number" class="i-qty" inputmode="decimal" min="0" step="0.01" value="'+esc(it.qty)+'"></div>'
+        + '<div class="field"><label>سعر الوحدة</label><input type="number" class="i-price" inputmode="decimal" min="0" step="0.01" value="'+esc(it.price)+'"></div>'
+        + '<div class="amt"><span class="lbl" style="font-weight:700;font-size:15px">القيمة</span><span class="val i-amt">'+fmt(lineTotal(it))+'</span></div>'
+        + '<button type="button" class="del" data-del="'+i+'">حذف</button>'
+        + '</div></div>';
+    }
+    itemsEl.innerHTML = html;
+  }
+  function esc(v){ return String(v==null?'':v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function lineTotal(it){
+    var q = num(it.qty), p = num(it.price);
+    if(!isFinite(q) || !isFinite(p)) return 0;
+    return q*p;
+  }
+
+  function computeTotals(){
+    var sub = 0;
+    for(var i=0;i<items.length;i++){
+      if(String(items[i].desc||'').trim() === '') continue;
+      var t = lineTotal(items[i]);
+      if(isFinite(t)) sub += t;
+    }
+    var disc = num(discEl.value); if(!isFinite(disc) || disc < 0) disc = 0;
+    var taxPct = num(taxEl.value); if(!isFinite(taxPct) || taxPct < 0) taxPct = 0;
+    var taxable = sub - disc; if(taxable < 0) taxable = 0;
+    var taxAmt = taxable * (taxPct/100);
+    var total = sub - disc + taxAmt;
+    return {sub:sub, disc:disc, taxPct:taxPct, taxAmt:taxAmt, total:total};
+  }
+
+  function renderDoc(){
+    var t = computeTotals();
+    $('dSeller').textContent = sellerEl.value.trim() || 'اسم النشاط أو البائع';
+    $('dNo').textContent = invNoEl.value.trim() || '—';
+    $('dDate').textContent = prettyDate(dateEl.value);
+    var client = clientEl.value.trim();
+    $('dClient').textContent = client || '—';
+    var phone = phoneEl.value.trim();
+    $('dPhoneWrap').style.display = phone ? 'block' : 'none';
+    $('dPhone').textContent = phone;
+
+    var rows = '', n = 0;
+    for(var i=0;i<items.length;i++){
+      var it = items[i];
+      if(String(it.desc||'').trim() === '') continue;
+      n++;
+      rows += '<tr><td class="num">'+n+'</td><td>'+esc(it.desc)+'</td><td class="num">'+fmtNum(num(it.qty))+'</td><td class="num">'+fmt(lineTotal(it) && num(it.qty) ? num(it.price) : num(it.price))+'</td><td class="num">'+fmt(lineTotal(it))+'</td></tr>';
+    }
+    if(!rows) rows = '<tr><td colspan="5" style="color:#8a9693">لسه مفيش بنود — اكتب وصف البند الأول.</td></tr>';
+    $('dItems').innerHTML = rows;
+
+    $('dSub').textContent = fmt(t.sub);
+    $('dDiscRow').style.display = t.disc > 0 ? 'flex' : 'none';
+    $('dDisc').textContent = fmt(t.disc);
+    $('dTaxRow').style.display = t.taxPct > 0 ? 'flex' : 'none';
+    $('dTaxLbl').textContent = 'الضريبة (' + fmtNum(t.taxPct) + '٪)';
+    $('dTax').textContent = fmt(t.taxAmt);
+    $('dTotal').textContent = fmt(t.total);
+    $('grandTotal').textContent = fmt(t.total);
+
+    var notes = notesEl.value.trim();
+    $('dNotesWrap').style.display = notes ? 'block' : 'none';
+    $('dNotes').textContent = notes;
+  }
+
+  function showErr(msg){ errEl.textContent = msg; errEl.style.display = 'block'; }
+  function clearErr(){ errEl.textContent=''; errEl.style.display='none'; }
+
+  function validate(){
+    if(!sellerEl.value.trim()) return 'اكتب اسم النشاط أو البائع الأول.';
+    if(!clientEl.value.trim()) return 'اكتب اسم العميل.';
+    var used = 0;
+    for(var i=0;i<items.length;i++){
+      var it = items[i];
+      var desc = String(it.desc||'').trim();
+      var q = num(it.qty), p = num(it.price);
+      if(!isFinite(q) || !isFinite(p)) return 'في رقم مش مفهوم في البند رقم ' + (i+1) + '. راجع الكمية وسعر الوحدة.';
+      if(desc === '' && (q !== 0 || p !== 0)) return 'اكتب وصف البند رقم ' + (i+1) + ' أو احذفه.';
+      if(desc === '') continue;
+      used++;
+      if(q <= 0) return 'الكمية في البند رقم ' + (i+1) + ' لازم تكون أكبر من صفر.';
+      if(q < 0 || p < 0) return 'الأسعار والكميات لا تكون بالسالب.';
+    }
+    if(used === 0) return 'أضف بند واحد على الأقل بوصف وكمية وسعر.';
+    var disc = num(discEl.value), tax = num(taxEl.value);
+    if(!isFinite(disc) || disc < 0) return 'الخصم لازم يكون صفرًا أو أكثر.';
+    if(!isFinite(tax) || tax < 0) return 'نسبة الضريبة لازم تكون صفرًا أو أكثر.';
+    if(tax > 100) return 'نسبة الضريبة لا تزيد عن 100٪.';
+    var t = computeTotals();
+    if(disc > t.sub) return 'الخصم أكبر من قيمة الفاتورة.';
+    return null;
+  }
+
+  function refresh(){ renderDoc(); }
+
+  itemsEl.addEventListener('input', function(e){
+    var row = e.target.closest('.item'); if(!row) return;
+    var i = parseInt(row.getAttribute('data-i'),10); if(!items[i]) return;
+    if(e.target.classList.contains('i-desc')) items[i].desc = e.target.value;
+    if(e.target.classList.contains('i-qty')) items[i].qty = e.target.value;
+    if(e.target.classList.contains('i-price')) items[i].price = e.target.value;
+    var amt = row.querySelector('.i-amt');
+    if(amt) amt.textContent = fmt(lineTotal(items[i]));
+    refresh();
+  });
+  itemsEl.addEventListener('click', function(e){
+    var btn = e.target.closest('[data-del]'); if(!btn) return;
+    var i = parseInt(btn.getAttribute('data-del'),10);
+    if(items.length === 1){ items[0] = {desc:'', qty:'1', price:''}; }
+    else { items.splice(i,1); }
+    renderEditor(); refresh();
+  });
+  addBtn.addEventListener('click', function(){
+    items.push({desc:'', qty:'1', price:''});
+    renderEditor(); refresh();
+    var rows = itemsEl.querySelectorAll('.item');
+    var last = rows[rows.length-1];
+    if(last){ var d = last.querySelector('.i-desc'); if(d) d.focus(); }
+  });
+
+  [sellerEl, invNoEl, dateEl, clientEl, phoneEl, discEl, taxEl, notesEl].forEach(function(el){
+    el.addEventListener('input', refresh);
+    el.addEventListener('change', refresh);
+  });
+
+  printBtn.addEventListener('click', function(){
+    var msg = validate();
+    if(msg){ showErr(msg); return; }
+    clearErr();
+    refresh();
+    window.print();
+  });
+
+  resetBtn.addEventListener('click', function(){
+    clearErr();
+    items = [{desc:'', qty:'1', price:''}];
+    clientEl.value = ''; phoneEl.value = ''; notesEl.value = '';
+    discEl.value = '0'; taxEl.value = '0';
+    dateEl.value = todayISO();
+    invNoEl.value = nextNumber();
+    renderEditor(); refresh();
+  });
+
+  // init
+  dateEl.value = todayISO();
+  invNoEl.value = nextNumber();
+  renderEditor();
+  refresh();
+})();
+</script>
+</body>
+</html>
