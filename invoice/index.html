@@ -75,6 +75,15 @@
   .doc .notes{margin-top:16px;font-size:14px;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px}
   .doc .stamp{margin-top:18px;font-size:12px;color:#9aa5a2;text-align:left}
 
+  @media (max-width:480px){
+    .doc{padding:16px}
+    .doc .seller{font-size:20px}
+    .doc table{font-size:13px}
+    .doc thead th,.doc tbody td{padding:7px 5px}
+    .doc thead th:nth-child(1),.doc tbody td:nth-child(1){display:none}
+    .doc .sums .srow{font-size:14px}
+    .doc .sums .srow.total{font-size:16px}
+  }
   .faq h2{font-size:22px;margin:30px 0 12px}
   .faq h3{font-size:17px;margin:18px 0 4px;font-weight:800}
   .faq p{margin:0}
@@ -244,16 +253,17 @@
     var n = parseFloat(s);
     return isFinite(n) ? n : NaN;
   }
-  function pad(n){ return (n<10?'00':n<100?'0':'') + n; }
+  function pad2(n){ return (n<10?'0':'') + n; }
+  function pad3(n){ return (n<10?'00':n<100?'0':'') + n; }
   function nextNumber(){
     var y = new Date().getFullYear();
     var seq = 1;
     try{ seq = parseInt(localStorage.getItem(seqKey) || '0', 10) + 1; if(!isFinite(seq) || seq < 1) seq = 1; localStorage.setItem(seqKey, String(seq)); }catch(e){ seq = 1; }
-    return 'INV-' + y + '-' + pad(seq);
+    return 'INV-' + y + '-' + pad3(seq);
   }
   function todayISO(){
     var d = new Date();
-    return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
+    return d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate());
   }
   function prettyDate(iso){
     if(!iso) return '—';
