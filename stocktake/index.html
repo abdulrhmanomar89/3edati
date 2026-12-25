@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تجميع المخزون للجرد من ملف Excel | عدتي</title>
+<meta name="description" content="ارفع ملف المخزون من Excel، وطلّع ورقة جرد: الأصناف المتشابهة مجموعة مع بعض، كل مخزن لوحده، ومستوى الواطي والعالي واضح. كل حاجة جوه المتصفح.">
+<meta name="theme-color" content="#0f3d3e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f3d3e'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' fill='%23f4f1ea' font-family='Arial'%3E%D8%B9%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --ink:#12211f; --muted:#5a6b68; --bg:#f6f4ef; --card:#ffffff;
+    --brand:#0f3d3e; --brand-2:#12615f; --accent:#c8963e; --line:#e2ded4;
+    --ok:#0f3d3e; --warn:#8a5a00; --bad:#a12b2b; --soft:#f2efe8;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.75;font-size:17px}
+  a{color:var(--brand-2)}
+  .wrap{max-width:760px;margin:0 auto;padding:0 16px}
+  header.site{background:var(--brand);color:#f4f1ea;padding:12px 0}
+  header.site .wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .brand{font-size:21px;font-weight:800;color:#f4f1ea;text-decoration:none;letter-spacing:.5px}
+  .crumb{font-size:13px;opacity:.85;color:#f4f1ea}
+  main{padding:22px 0 44px}
+  h1{font-size:27px;line-height:1.4;margin:0 0 10px;font-weight:800}
+  .lede{font-size:16.5px;color:var(--muted);margin:0 0 16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 16px;box-shadow:0 1px 2px rgba(18,33,31,.05)}
+  h2{font-size:20px;margin:0 0 8px;font-weight:800}
+  h3{font-size:16.5px;margin:14px 0 6px;font-weight:800}
+  .priv{background:#eef4f2;border:1px solid #cfe0db;border-radius:12px;padding:10px 12px;font-size:15px;color:var(--brand);margin:0 0 16px}
+  .drop{border:2px dashed #c3bcae;border-radius:14px;background:#faf8f3;padding:18px 14px;text-align:center}
+  .drop.on{border-color:var(--brand-2);background:#eef4f2}
+  .drop .big{font-weight:800;font-size:17px;margin:0 0 4px}
+  .drop .sm{font-size:14px;color:var(--muted);margin:0 0 12px}
+  .btn{font:inherit;font-size:17px;font-weight:800;min-height:50px;padding:0 16px;background:var(--brand);color:#f8f6f0;border:0;border-radius:12px;cursor:pointer;width:100%}
+  .btn:hover{background:var(--brand-2)}
+  .btn:disabled{background:#9aa8a6;cursor:default}
+  .btn.ghost{background:var(--soft);color:var(--brand-2);border:1px solid var(--line);font-size:14px;min-height:44px;width:auto;padding:0 12px;font-weight:700}
+  .btn.ghost:hover{background:#e9e4d9}
+  .btn.mini{font-size:13.5px;min-height:38px;width:auto;padding:0 10px;border-radius:9px;background:var(--soft);color:var(--brand-2);border:1px solid var(--line);font-weight:700}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  .msg{font-size:15px;margin:10px 0 0;padding:10px 12px;border-radius:10px;display:none}
+  .msg.on{display:block}
+  .msg.err{background:#fdecec;color:var(--bad);border:1px solid #f3cfcf}
+  .msg.ok{background:#eef4f2;color:var(--brand);border:1px solid #cfe0db}
+  .msg.warn{background:#fff8e8;color:var(--warn);border:1px solid #eadfbd}
+  .sheets{display:flex;flex-direction:column;gap:6px;margin:6px 0 0}
+  .sheetline{display:flex;justify-content:space-between;gap:10px;font-size:14.5px;background:var(--soft);border-radius:9px;padding:7px 10px}
+  .sheetline b{font-weight:700}
+  .sheetline span{color:var(--muted);font-size:13.5px;white-space:nowrap}
+  .field{display:flex;flex-direction:column;gap:5px;margin:0 0 12px}
+  .field label{font-weight:700;font-size:15px}
+  .field .hint{font-weight:400;font-size:13px;color:var(--muted)}
+  select,input[type=number]{font:inherit;font-size:16px;padding:10px 12px;border:1px solid #cfc9bc;border-radius:10px;background:#fff;color:var(--ink);width:100%;min-height:48px}
+  select:focus,input:focus{outline:2px solid var(--brand-2);outline-offset:1px;border-color:var(--brand-2)}
+  .chk{display:flex;align-items:center;gap:10px;padding:8px 4px;font-size:15px;border-bottom:1px dashed var(--line)}
+  .chk:last-child{border-bottom:0}
+  .chk input{width:22px;height:22px;accent-color:var(--brand-2);flex:0 0 auto}
+  .chk span{flex:1}
+  .step{font-size:13px;font-weight:800;color:var(--accent);letter-spacing:.4px;margin:0 0 2px}
+  .wh{border:1px solid var(--line);border-radius:14px;background:var(--card);margin:0 0 12px;overflow:hidden}
+  .wh>summary{list-style:none;cursor:pointer;padding:13px 14px;background:#f7f5ef;display:flex;flex-direction:column;gap:3px}
+  .wh>summary::-webkit-details-marker{display:none}
+  .wh>summary .t{font-weight:800;font-size:16.5px;display:flex;justify-content:space-between;gap:8px}
+  .wh>summary .s{font-size:13.5px;color:var(--muted)}
+  .whbody{padding:10px 10px 12px}
+  .grp{border:1px solid var(--line);border-radius:12px;padding:10px 11px;margin:0 0 9px;background:#fff}
+  .grp .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+  .grp .nm{font-weight:800;font-size:16px;line-height:1.5}
+  .grp .qty{font-weight:800;font-size:16px;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .grp .key{font-size:12.5px;color:var(--muted);margin:3px 0 6px;word-break:break-word}
+  .grp .key code{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--soft);padding:1px 5px;border-radius:5px;font-size:12px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+  .chip{font-size:13px;padding:3px 9px;border-radius:999px;background:var(--soft);color:var(--ink)}
+  .chip.low{background:#eaf3ff;color:#1b4a7a}
+  .chip.high{background:#fff1e0;color:#8a4b00}
+  .chip.cnt{background:#eef4f2;color:var(--brand)}
+  .fam{font-size:13px;color:var(--muted);margin:10px 0 6px;display:flex;align-items:center;gap:8px}
+  .fam:before{content:"";flex:1;height:1px;background:var(--line)}
+  .fam:after{content:"";flex:1;height:1px;background:var(--line)}
+  .rows{margin:6px 0 0}
+  .rows summary{font-size:13.5px;color:var(--brand-2);cursor:pointer;font-weight:700}
+  .rtab{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0 0}
+  .rtab th,.rtab td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:right;vertical-align:top}
+  .rtab th{background:#f7f5ef;font-weight:700;font-size:12.5px;color:var(--muted)}
+  .unread{border:1px solid #eadfbd;background:#fffdf6;border-radius:12px;padding:10px 12px;margin:0 0 14px}
+  .unread h3{margin:0 0 6px;font-size:15.5px;color:var(--warn)}
+  .unread ul{margin:0;padding-inline-start:18px;font-size:13.5px;color:#5f4a12}
+  .unread li{margin:4px 0}
+  .sticky{position:sticky;bottom:0;background:linear-gradient(to top,var(--bg) 70%,rgba(246,244,239,0));padding:10px 0 12px;z-index:5}
+  .tot{display:flex;justify-content:space-between;gap:10px;font-size:14.5px;padding:6px 2px;border-top:1px dashed var(--line)}
+  .tot b{font-variant-numeric:tabular-nums}
+  .totalline{background:var(--brand);color:#f8f6f0;border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;font-weight:800;font-size:15.5px;margin:10px 0 0}
+  .hidden{display:none!important}
+  footer.site{border-top:1px solid var(--line);padding:18px 0 104px;color:var(--muted);font-size:13.5px}
+  @media (max-width:420px){h1{font-size:23px}.grp .nm{font-size:15px}}
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="../">عدتي</a>
+    <span class="crumb">تجميع المخزون للجرد</span>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>تجميع المخزون للجرد من ملف Excel</h1>
+    <p class="lede">ارفع ملف المخزون، وطلّع ورقة جرد: الأصناف المتشابهة مجموعة مع بعض، كل مخزن في قسم لوحده، ومستوى الواطي والعالي واضح، عشان العدّ يبقى أسرع.</p>
+
+    <p class="priv"><strong>ملفك بيفضل على جهازك:</strong> كل حاجة بتحصل جوه المتصفح، والملف مش بيترفع على أي سيرفر ومش بيخرج من تليفونك.</p>
+
+    <section class="card" id="step1">
+      <p class="step">الخطوة ١</p>
+      <h2>ارفع الملف وحدّد الأعمدة</h2>
+      <div class="drop" id="drop">
+        <p class="big">اسحب ملف Excel هنا</p>
+        <p class="sm">أو اختار الملف من تليفونك — .xlsx أو .xls</p>
+        <button class="btn" type="button" id="pickBtn">اختار ملف Excel</button>
+        <input type="file" id="fileInput" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" class="hidden">
+      </div>
+      <p class="msg" id="msg"></p>
+      <div id="fileInfo" class="hidden">
+        <h3>الشيتات اللي في الملف</h3>
+        <div class="sheets" id="sheets"></div>
+        <h3>عمود كل حاجة</h3>
+        <p class="lede" style="font-size:14.5px;margin:0 0 10px">اختار من القايمة العمود اللي فيه كل معلومة. الأسماء اللي عندك مش لازم تكون زي اللي عندنا.</p>
+        <div id="mapFields"></div>
+        <h3>أعمدة تانية تتحفظ مع الصنف <span class="hint" style="font-weight:400;font-size:13px">(اختياري)</span></h3>
+        <div id="extraList"></div>
+        <div class="row" style="margin-top:14px">
+          <button class="btn" type="button" id="buildBtn">اعرض ورقة الجرد</button>
+          <button class="btn ghost" type="button" id="resetBtn">ابدأ من جديد</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="step2" class="hidden">
+      <div class="card">
+        <p class="step">الخطوة ٢</p>
+        <h2>ورقة الجرد</h2>
+        <p class="lede" id="sumline" style="font-size:15px;margin:0"></p>
+        <p class="msg warn on" id="srcNote" style="display:none"></p>
+      </div>
+      <div class="unread hidden" id="unread"></div>
+      <div id="out"></div>
+      <div class="sticky">
+        <button class="btn" type="button" id="exportBtn">نزّل ورقة الجرد Excel</button>
+      </div>
+    </section>
+
+    <section class="card" id="helpCard">
+      <h2>إزاي بتتجمّع الأصناف؟</h2>
+      <p style="margin:0 0 8px">اسم الصنف بيتنضّف الأول: نشيل التشكيل، ونوحّد (أ إ آ) لـ(ا)، و(ة) لـ(ه)، و(ى) لـ(ي)، ونلمّ المسافات ونوحّد حالة الحروف اللاتينية. الاسمين اللي يبقوا زي بعض بعد التنضيف بيتجمعوا في مجموعة واحدة.</p>
+      <p style="margin:0 0 8px">وبعدين الأصناف اللي بتبدأ بنفس الكلمة المهمة بيتحطوا جنب بعض جوه نفس المخزن، عشان تشوفهم مع بعض وأنت بتعدّ. وكل مجموعة مكتوب جنبها <strong>مفتاح التجميع</strong>، يعني الكلام اللي اتجمّعوا بسببه.</p>
+      <p style="margin:0">لو التجميع غلط في حاجة، تقدر <strong>تدمج</strong> مجموعة مع اللي فوقها، أو <strong>تقسّم</strong> مجموعة لأسماءها الأصلية، قبل ما تنزّل الملف.</p>
+    </section>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap"><a href="../">عدتي</a> — أدوات مجانية، بدون تسجيل. · قارئ Excel (SheetJS) شغّال من نفس المجلد، ومفيش أي اتصال بسيرفر.</div>
+</footer>
+<script src="xlsx.full.min.js"></script>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var KEY="3edati-stocktake-map-v1";
+var FIELDS=[
+  {k:"product",t:"اسم المنتج",req:1},
+  {k:"warehouse",t:"المخزن",h:"لو مفيش عمود للمخزن، بنقسّم باسم الشيت"},
+  {k:"level",t:"المستوى (واطي / عالي)",h:"مثال: واطي، عالي، Low، High"},
+  {k:"qty",t:"الكمية",h:"لو الخانة فيها نص مش رقم، بتظهر في «لم يتم قراءتها»"}
+];
+var S={sheets:[],cols:[],map:{},extras:[],groups:[],unread:[],whs:[],undo:[],whBy:"sheet",fileName:""};
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function norm(s){
+  s=String(s==null?"":s);
+  s=s.replace(/[\u064B-\u0652\u0670\u0640\u06D6-\u06ED]/g,"");
+  s=s.replace(/[أإآٱ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/ؤ/g,"و").replace(/ئ/g,"ي");
+  s=s.replace(/[\u0660-\u0669]/g,function(d){return String.fromCharCode(d.charCodeAt(0)-1632+48)});
+  s=s.replace(/[\u06F0-\u06F9]/g,function(d){return String.fromCharCode(d.charCodeAt(0)-1776+48)});
+  s=s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
+  return s;
+}
+function num(v){
+  if(v==null) return null;
+  if(typeof v==="number") return isFinite(v)?v:null;
+  var raw=String(v).trim();
+  if(raw==="") return null;
+  var s=raw.replace(/[\u0660-\u0669]/g,function(d){return String.fromCharCode(d.charCodeAt(0)-1632+48)})
+        .replace(/[\u06F0-\u06F9]/g,function(d){return String.fromCharCode(d.charCodeAt(0)-1776+48)})
+        .replace(/[,\u060C\s]/g,"");
+  if(!/\d/.test(s)) return NaN;
+  s=s.replace(/[^\d.\-]/g,"");
+  var n=parseFloat(s);
+  return isFinite(n)?n:NaN;
+}
+function fmt(n){ if(n==null||isNaN(n)) return "—"; var r=Math.round(n*1000)/1000; return r.toLocaleString("en-US") }
+function msg(kind,text,id){ var e=$(id||"msg"); e.className="msg on "+(kind||"ok"); e.textContent=text; }
+function clearMsg(id){ var e=$(id||"msg"); e.className="msg"; e.textContent=""; }
+
+/* ---------- قراءة الملف ---------- */
+function handleFile(f){
+  clearMsg();
+  var nm=(f&&f.name)||"";
+  if(!/\.(xlsx|xls)$/i.test(nm)){ msg("err","الملف لازم يكون Excel بصيغة .xlsx أو .xls. اللي اخترته: "+nm); return; }
+  if(f.size>25*1024*1024){ msg("err","الملف كبير أوي (أكبر من ٢٥ ميجا). جرّب تقسيمه أو تصغيره."); return; }
+  S.fileName=nm;
+  var fr=new FileReader();
+  fr.onerror=function(){ msg("err","مش قادر أقرا الملف من الجهاز. جرّب تختاره تاني."); };
+  fr.onload=function(){
+    var wb;
+    try{ wb=XLSX.read(new Uint8Array(fr.result),{type:"array",cellDates:true}); }
+    catch(e){ msg("err","الملف مش مقروء كملف Excel. افتحه في Excel واعمل «حفظ باسم» بصيغة .xlsx وجرّب تاني."); return; }
+    var names=(wb&&wb.SheetNames)||[];
+    if(!names.length){ msg("err","الملف مفيهوش أي شيت فيه بيانات."); return; }
+    S.sheets=[];
+    var maxCols=0;
+    names.forEach(function(n){
+      var ws=wb.Sheets[n]; if(!ws) return;
+      var aoa=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:"",blankrows:false});
+      var hr=detectHeader(aoa);
+      var wid=0; aoa.forEach(function(r){ if(r&&r.length>wid) wid=r.length });
+      if(wid>maxCols) maxCols=wid;
+      var dataRows=0;
+      for(var i=hr+1;i<aoa.length;i++){ var r=aoa[i]||[]; if(r.some(function(c){return c!==""&&c!=null})) dataRows++; }
+      S.sheets.push({name:n,aoa:aoa,hr:hr,rows:dataRows,wid:wid});
+    });
+    maxCols=Math.min(maxCols,80);
+    var first=S.sheets.find(function(s){return s.rows>0})||S.sheets[0];
+    S.cols=[];
+    for(var i=0;i<maxCols;i++){
+      var h=first&&first.aoa[first.hr]?first.aoa[first.hr][i]:null;
+      var lab=(h!=null&&String(h).trim()!=="")?String(h).trim():("عمود "+(i+1));
+      S.cols.push({i:i,label:lab,norm:norm(lab)});
+    }
+    renderFile(); renderMapping();
+    $("fileInfo").classList.remove("hidden");
+    msg("ok","تم قراءة «"+nm+"»: "+S.sheets.length+" شيت، و"+S.cols.length+" عمود.");
+    $("fileInfo").scrollIntoView({behavior:"smooth",block:"start"});
+  };
+  fr.readAsArrayBuffer(f);
+}
+function detectHeader(aoa){
+  var best=0,bestScore=-1,limit=Math.min(aoa.length,12);
+  for(var i=0;i<limit;i++){
+    var r=aoa[i]||[],score=0;
+    for(var j=0;j<r.length;j++){ var c=r[j]; if(c!==""&&c!=null&&String(c).trim()!==""&&isNaN(Number(c))) score++; }
+    var nxt=aoa[i+1]||[];
+    var hasNext=nxt.some(function(c){return c!==""&&c!=null});
+    if(hasNext&&score>bestScore){ bestScore=score; best=i; }
+  }
+  return bestScore>=2?best:0;
+}
+function renderFile(){
+  var h="";
+  S.sheets.forEach(function(s){
+    h+='<div class="sheetline"><b>'+esc(s.name)+'</b><span>'+(s.rows?s.rows+" صف":"مفيش صفوف")+(s.hr>0?" · العناوين من صف "+(s.hr+1):"")+'</span></div>';
+  });
+  $("sheets").innerHTML=h;
+}
+function glabel(s){
+  return String(s==null?"":s).replace(/[\u064B-\u0652\u0670\u0640]/g,"").toLowerCase().replace(/\s+/g," ").trim();
+}
+function guessField(k,label){
+  var n=glabel(label);
+  if(k==="product") return !/(كود|code|باركود|barcode|رمز|sku|id|رقم)/.test(n) && /(اسم|بيان|وصف|صنف|منتج|item|product|desc|material|part)/.test(n);
+  if(k==="warehouse") return /(مخزن|مستودع|موقع|store|warehouse|location|site|sloc|whse)/.test(n);
+  if(k==="level") return /(مستوى|مستوي|عالي|واطي|دور|رف|level|low|high|pallet|height|tier|rack)/.test(n);
+  if(k==="qty") return /(كمي|رصيد|عدد|qty|quantity|balance|stock|hand)/.test(n);
+  return false;
+}
+function loadSaved(){ try{ return JSON.parse(localStorage.getItem(KEY)||"null") }catch(e){ return null } }
+function saveMap(){
+  var byHeader={};
+  FIELDS.forEach(function(f){ var i=S.map[f.k]; if(i!=null&&S.cols[i]) byHeader[S.cols[i].norm]=f.k; });
+  var ex=S.extras.map(function(i){ return S.cols[i]?S.cols[i].norm:"" }).filter(Boolean);
+  try{ localStorage.setItem(KEY,JSON.stringify({byHeader:byHeader,extras:ex})) }catch(e){}
+}
+function renderMapping(){
+  var saved=loadSaved()||{}, byHeader=saved.byHeader||{}, savedEx=saved.extras||[], used={}, h="";
+  S.map={};
+  FIELDS.forEach(function(f){
+    var pick=null,i;
+    for(i=0;i<S.cols.length;i++){ if(byHeader[S.cols[i].norm]===f.k&&!used[i]){ pick=i; break; } }
+    if(pick==null){ for(i=0;i<S.cols.length;i++){ if(!used[i]&&guessField(f.k,S.cols[i].label)){ pick=i; break; } } }
+    if(pick!=null){ S.map[f.k]=pick; used[pick]=1; }
+  });
+  FIELDS.forEach(function(f){
+    h+='<div class="field"><label for="map_'+f.k+'">'+esc(f.t)+(f.req?' <span style="color:#a12b2b">*</span>':'')+'</label>';
+    h+='<select id="map_'+f.k+'" data-k="'+f.k+'"><option value="">— مش موجود —</option>';
+    S.cols.forEach(function(c){
+      h+='<option value="'+c.i+'"'+(S.map[f.k]===c.i?" selected":"")+'>'+esc(c.label)+' (عمود '+(c.i+1)+')</option>';
+    });
+    h+='</select>'+(f.h?'<span class="hint">'+esc(f.h)+'</span>':'')+'</div>';
+  });
+  $("mapFields").innerHTML=h;
+  $("mapFields").querySelectorAll("select").forEach(function(sel){
+    sel.addEventListener("change",function(){
+      var k=sel.getAttribute("data-k");
+      if(sel.value===""){ delete S.map[k]; } else { S.map[k]=parseInt(sel.value,10); }
+      renderExtras();
+    });
+  });
+  S.extras=[];
+  renderExtras(savedEx);
+}
+function renderExtras(savedEx){
+  savedEx=savedEx||[];
+  var mapped={}; FIELDS.forEach(function(f){ if(S.map[f.k]!=null) mapped[S.map[f.k]]=1 });
+  var h="";
+  S.cols.forEach(function(c){
+    if(mapped[c.i]) return;
+    var on=S.extras.indexOf(c.i)>=0||(!S.extras.length&&savedEx.indexOf(c.norm)>=0);
+    h+='<label class="chk"><input type="checkbox" data-i="'+c.i+'"'+(on?" checked":"")+'><span>'+esc(c.label)+'</span></label>';
+  });
+  $("extraList").innerHTML=h||'<p class="hint" style="margin:0">مفيش أعمدة زيادة.</p>';
+  $("extraList").querySelectorAll("input").forEach(function(cb){
+    cb.addEventListener("change",collectExtras);
+  });
+  collectExtras();
+}
+function collectExtras(){
+  S.extras=[];
+  $("extraList").querySelectorAll("input[type=checkbox]").forEach(function(cb){
+    if(cb.checked) S.extras.push(parseInt(cb.getAttribute("data-i"),10));
+  });
+}
+function preview(r){
+  var out=[];
+  for(var i=0;i<r.length&&out.length<5;i++){ if(r[i]!==""&&r[i]!=null) out.push(String(r[i]).slice(0,28)); }
+  return out.join(" | ");
+}
+var STOP={"من":1,"فى":1,"في":1,"على":1,"مع":1,"و":1,"او":1,"إلى":1,"الى":1,"ال":1};
+function familyOf(n){
+  var t=n.split(" ").filter(function(w){ return w.length>1&&!STOP[w]&&!/^\d+$/.test(w) });
+  return t.length?t[0]:(n.split(" ")[0]||"");
+}
+function sortGroups(){
+  var wi=function(wh){ return S.whs.indexOf(wh) };
+  S.groups.sort(function(a,b){
+    var d=wi(a.wh)-wi(b.wh); if(d) return d;
+    var f=String(a.family).localeCompare(String(b.family),"ar");
+    if(f) return f;
+    return String(a.norms[0]).localeCompare(String(b.norms[0]),"ar");
+  });
+}
+function build(){
+  S.unread=[]; S.undo=[];
+  var rows=[], whCol=S.map.warehouse, prodCol=S.map.product, lvlCol=S.map.level, qCol=S.map.qty, usedCol=0;
+  S.sheets.forEach(function(sh){
+    for(var i=sh.hr+1;i<sh.aoa.length;i++){
+      var r=sh.aoa[i]||[];
+      if(!r.some(function(c){ return c!==""&&c!=null })) continue;
+      var pv=r[prodCol], pn=String(pv==null?"":pv).trim();
+      var wv=whCol!=null?String(r[whCol]==null?"":r[whCol]).trim():"";
+      var wh=wv||sh.name; if(wv) usedCol++;
+      if(!pn){ S.unread.push({wh:wh,sheet:sh.name,row:i+1,why:"مفيش اسم منتج",sample:preview(r)}); continue; }
+      var q=null;
+      if(qCol!=null){
+        q=num(r[qCol]);
+        if(q!==null&&isNaN(q)){ S.unread.push({wh:wh,sheet:sh.name,row:i+1,why:"الكمية مش رقم: "+String(r[qCol]).slice(0,20),sample:preview(r)}); q=null; }
+      }
+      var lv=lvlCol!=null?String(r[lvlCol]==null?"":r[lvlCol]).trim():"";
+      var ex={}; S.extras.forEach(function(ci){ if(ci!==prodCol&&ci!==whCol&&ci!==lvlCol&&ci!==qCol) ex[ci]=r[ci]==null?"":r[ci]; });
+      rows.push({wh:wh,sheet:sh.name,row:i+1,name:pn,norm:norm(pn)||pn.toLowerCase(),qty:q,level:lv,ex:ex});
+    }
+  });
+  S.whBy=usedCol>0?"column":"sheet";
+  var map={}, order=[];
+  rows.forEach(function(r){
+    var k=r.wh+"\u0000"+r.norm;
+    if(!map[k]){ map[k]={id:k,wh:r.wh,norms:[r.norm],rows:[],family:familyOf(r.norm)}; order.push(k); }
+    map[k].rows.push(r);
+  });
+  S.groups=order.map(function(k){ return map[k] });
+  S.whs=[]; S.groups.forEach(function(g){ if(S.whs.indexOf(g.wh)<0) S.whs.push(g.wh) });
+  sortGroups();
+  S.rowCount=rows.length;
+}
+function levelKind(v){
+  var n=norm(v); if(!n) return "";
+  if(/^(عالي|عالى|high|h|فوق|upper|top)/.test(n)||/(عالي|عالى|high)/.test(n)) return "high";
+  if(/^(واطي|واطى|منخفض|low|l|تحت|lower|bottom|ارض|ارضي)/.test(n)||/(واطي|واطى|منخفض|low)/.test(n)) return "low";
+  return "";
+}
+function gTot(g){
+  var t={qty:0,low:0,high:0,noq:0,nq:0};
+  g.rows.forEach(function(r){
+    if(r.qty==null){ t.noq++; return; }
+    t.qty+=r.qty; t.nq++;
+    var k=levelKind(r.level);
+    if(k==="low") t.low+=r.qty; else if(k==="high") t.high+=r.qty;
+  });
+  return t;
+}
+function gName(g){
+  var c={},best=g.rows[0].name,bn=0;
+  g.rows.forEach(function(r){ c[r.name]=(c[r.name]||0)+1; if(c[r.name]>bn){ bn=c[r.name]; best=r.name } });
+  return best;
+}
+function whTot(wh){
+  var t={qty:0,low:0,high:0,rows:0,groups:0,noq:0};
+  S.groups.forEach(function(g){
+    if(g.wh!==wh) return;
+    t.groups++; t.rows+=g.rows.length;
+    var x=gTot(g); t.qty+=x.qty; t.low+=x.low; t.high+=x.high; t.noq+=x.noq;
+  });
+  return t;
+}
+function snap(){ S.undo.push(S.groups.map(function(g){ return {id:g.id,wh:g.wh,norms:g.norms.slice(),rows:g.rows.slice(),family:g.family,merged:g.merged} })); if(S.undo.length>30) S.undo.shift(); }
+function mergeUp(id){
+  var i=-1; S.groups.forEach(function(g,ix){ if(g.id===id) i=ix });
+  if(i<=0) return;
+  var g=S.groups[i], prev=S.groups[i-1];
+  if(prev.wh!==g.wh){ msg("warn","المجموعة اللي فوق في مخزن تاني، مينفعش تتدمج معاها."); return; }
+  snap();
+  g.norms=prev.norms.concat(g.norms); g.rows=prev.rows.concat(g.rows); g.merged=true;
+  S.groups.splice(i-1,1);
+  render();
+}
+function splitGroup(id){
+  var i=-1; S.groups.forEach(function(g,ix){ if(g.id===id) i=ix });
+  if(i<0) return;
+  var g=S.groups[i], byKey={}, order=[];
+  g.rows.forEach(function(r){ var k=r.norm; if(!byKey[k]){ byKey[k]=[]; order.push(k) } byKey[k].push(r) });
+  if(order.length<2){ byKey={}; order=[]; g.rows.forEach(function(r){ var k=r.name; if(!byKey[k]){ byKey[k]=[]; order.push(k) } byKey[k].push(r) }); }
+  if(order.length<2){ msg("warn","مفيش حاجة تتقسم في المجموعة دي: الأسماء كلها واحدة بعد التنضيف. لو عايز تفصل صف، عدّل اسمه في الملف الأصلي."); return; }
+  snap();
+  var news=order.map(function(k,ix){
+    var rows=byKey[k];
+    return {id:g.wh+"\u0000"+k+"\u0000"+ix,wh:g.wh,norms:[rows[0].norm||k],rows:rows,family:familyOf(rows[0].norm||k)};
+  });
+  S.groups.splice.apply(S.groups,[i,1].concat(news));
+  sortGroups(); render();
+}
+function undoLast(){ if(!S.undo.length) return; S.groups=S.undo.pop(); render(); }
+function render(){
+  var rows=0,groups=S.groups.length,qty=0,low=0,high=0,noq=0;
+  S.groups.forEach(function(g){ var t=gTot(g); rows+=g.rows.length; qty+=t.qty; low+=t.low; high+=t.high; noq+=t.noq });
+  $("sumline").textContent=S.whs.length+" مخزن · "+groups+" مجموعة · "+rows+" صف · إجمالي الكمية "+fmt(qty)+(S.map.level!=null?(" (واطي "+fmt(low)+" · عالي "+fmt(high)+")"):"")+(noq?(" · "+noq+" صف من غير كمية"):"");
+  var note=$("srcNote");
+  note.style.display="block";
+  note.textContent=S.whBy==="column"
+    ? "التقسيم بالمخزن جاي من عمود «"+S.cols[S.map.warehouse].label+"» اللي اخترته، مش من اسم الشيت."
+    : "مفيش عمود مخزن مستخدم، فكل شيت اتقسم على اسمه.";
+  var u=$("unread");
+  if(S.unread.length){
+    var h='<h3>لم يتم قراءتها ('+S.unread.length+')</h3><ul>';
+    S.unread.slice(0,40).forEach(function(x){
+      h+="<li>"+esc(x.sheet)+" · صف "+x.row+": "+esc(x.why)+(x.sample?" — <span style=\"color:#7a6a3a\">"+esc(x.sample)+"</span>":"")+"</li>";
+    });
+    if(S.unread.length>40) h+="<li>و"+(S.unread.length-40)+" غيرهم.</li>";
+    u.innerHTML=h+"</ul>"; u.classList.remove("hidden");
+  } else { u.innerHTML=""; u.classList.add("hidden"); }
+  var out="", whi=0;
+  S.whs.forEach(function(wh){
+    var t=whTot(wh), body="", fam=null;
+    S.groups.forEach(function(g){
+      if(g.wh!==wh) return;
+      if(g.family!==fam){ fam=g.family; body+='<div class="fam">'+esc(fam||"بدون كلمة مميزة")+'</div>'; }
+      body+=groupHtml(g);
+    });
+    out+='<details class="wh"'+(whi===0?" open":"")+'><summary><span class="t"><span>'+esc(wh)+'</span><span>'+fmt(t.qty)+'</span></span><span class="s">'+t.groups+' مجموعة · '+t.rows+' صف'+(S.map.level!=null?(' · واطي '+fmt(t.low)+' · عالي '+fmt(t.high)):'')+(t.noq?(' · '+t.noq+' من غير كمية'):'')+'</span></summary><div class="whbody">'+body+'<div class="totalline"><span>إجمالي '+esc(wh)+'</span><span>'+fmt(t.qty)+'</span></div></div></details>';
+    whi++;
+  });
+  out+='<div class="row" style="margin:4px 0 0"><button class="btn ghost" type="button" id="undoBtn"'+(S.undo.length?"":" disabled")+'>تراجع عن آخر دمج أو تقسيم</button></div>';
+  $("out").innerHTML=out;
+  var ub=$("undoBtn"); if(ub) ub.onclick=undoLast;
+  $("out").querySelectorAll("button[data-act]").forEach(function(b){
+    b.onclick=function(){
+      var id=b.getAttribute("data-id");
+      if(b.getAttribute("data-act")==="merge") mergeUp(id); else splitGroup(id);
+    };
+  });
+}
+function groupHtml(g){
+  var t=gTot(g), name=gName(g), keys=g.norms.slice(0,4).map(function(n){return "<code>"+esc(n)+"</code>"}).join(" + ");
+  if(g.norms.length>4) keys+=" +"+(g.norms.length-4);
+  var h='<div class="grp"><div class="top"><span class="nm">'+esc(name)+'</span><span class="qty">'+fmt(t.qty)+'</span></div>';
+  h+='<div class="key">مفتاح التجميع: '+(keys||"—")+'</div><div class="chips">';
+  h+='<span class="chip cnt">'+g.rows.length+' صف</span>';
+  if(S.map.level!=null){ h+='<span class="chip low">واطي '+fmt(t.low)+'</span><span class="chip high">عالي '+fmt(t.high)+'</span>'; }
+  if(t.noq) h+='<span class="chip">'+t.noq+' من غير كمية</span>';
+  if(g.merged) h+='<span class="chip">مدموج</span>';
+  h+='</div><details class="rows"><summary>الصفوف اللي في المجموعة ('+g.rows.length+')</summary><table class="rtab"><thead><tr><th>الاسم في الملف</th><th>المستوى</th><th>الكمية</th>';
+  S.extras.forEach(function(ci){ if(ci!==S.map.product&&ci!==S.map.warehouse&&ci!==S.map.level&&ci!==S.map.qty) h+='<th>'+esc(S.cols[ci]?S.cols[ci].label:"")+'</th>'; });
+  h+='<th>الشيت/الصف</th></tr></thead><tbody>';
+  g.rows.forEach(function(r){
+    h+='<tr><td>'+esc(r.name)+'</td><td>'+esc(r.level||"—")+'</td><td>'+fmt(r.qty)+'</td>';
+    S.extras.forEach(function(ci){ if(ci!==S.map.product&&ci!==S.map.warehouse&&ci!==S.map.level&&ci!==S.map.qty) h+='<td>'+esc(r.ex[ci]==null?"":r.ex[ci])+'</td>'; });
+    h+='<td style="color:#5a6b68">'+esc(r.sheet)+' · '+r.row+'</td></tr>';
+  });
+  h+='</tbody></table></details><div class="row" style="margin-top:8px"><button class="btn mini" type="button" data-act="merge" data-id="'+esc(g.id)+'">دمج مع اللي فوق</button><button class="btn mini" type="button" data-act="split" data-id="'+esc(g.id)+'">تقسيم</button></div></div>';
+  return h;
+}
+var CRCT=(function(){ var t=new Uint32Array(256),c,n,k; for(n=0;n<256;n++){ c=n; for(k=0;k<8;k++) c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1); t[n]=c>>>0 } return t })();
+function crc32(u8){ var c=0xFFFFFFFF; for(var i=0;i<u8.length;i++) c=CRCT[(c^u8[i])&0xFF]^(c>>>8); return (c^0xFFFFFFFF)>>>0 }
+function addPane(xml){
+  var m=/<sheetView\b[^>]*?(\/?)>/.exec(xml);
+  if(!m) return xml;
+  var raw=m[0], tag=raw;
+  if(!/rightToLeft=/.test(tag)) tag=tag.replace(/^<sheetView/,'<sheetView rightToLeft="1"');
+  var pane='<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft"/>';
+  var selfClose=/\/>$/.test(tag);
+  var rep=selfClose?(tag.slice(0,-2)+">"+pane+"</sheetView>"):(tag+pane);
+  return xml.slice(0,m.index)+rep+xml.slice(m.index+raw.length);
+}
+function patchXlsx(buf){
+  var u8=new Uint8Array(buf), dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength), i, ok=true;
+  var eocd=-1, lo=Math.max(0,u8.length-65558);
+  for(i=u8.length-22;i>=lo;i--){ if(dv.getUint32(i,true)===0x06054b50){ eocd=i; break } }
+  if(eocd<0) return u8;
+  var n=dv.getUint16(eocd+10,true), p=dv.getUint32(eocd+16,true), ents=[];
+  for(i=0;i<n;i++){
+    if(dv.getUint32(p,true)!==0x02014b50){ return u8 }
+    var e={flags:dv.getUint16(p+8,true),method:dv.getUint16(p+10,true),time:dv.getUint16(p+12,true),date:dv.getUint16(p+14,true),
+      crc:dv.getUint32(p+16,true),csize:dv.getUint32(p+20,true),nlen:dv.getUint16(p+28,true),lho:dv.getUint32(p+42,true)};
+    if(e.method!==0) ok=false;
+    p+=46+e.nlen+dv.getUint16(p+30,true)+dv.getUint16(p+32,true);
+    ents.push(e);
+  }
+  if(!ok) return u8;
+  var td=new TextDecoder(), te=new TextEncoder(), parts=[], cen=[], off=0, cdLen=0;
+  for(i=0;i<ents.length;i++){
+    var e=ents[i], ln=dv.getUint16(e.lho+26,true), le=dv.getUint16(e.lho+28,true);
+    var nameBytes=u8.subarray(e.lho+30,e.lho+30+ln), name=td.decode(nameBytes);
+    var ds=e.lho+30+ln+le, data=u8.subarray(ds,ds+e.csize), crc=e.crc, size=data.length;
+    if(/^xl\/worksheets\/sheet\d+\.xml$/.test(name)){
+      var xml=td.decode(data), nx=addPane(xml);
+      if(nx!==xml){ data=te.encode(nx); size=data.length; crc=crc32(data) }
+    }
+    var lh=new Uint8Array(30+ln), lv=new DataView(lh.buffer);
+    lv.setUint32(0,0x04034b50,true); lv.setUint16(4,20,true); lv.setUint16(6,e.flags,true); lv.setUint16(8,0,true);
+    lv.setUint16(10,e.time,true); lv.setUint16(12,e.date,true); lv.setUint32(14,crc,true);
+    lv.setUint32(18,size,true); lv.setUint32(22,size,true); lv.setUint16(26,ln,true); lv.setUint16(28,0,true);
+    lh.set(nameBytes,30);
+    var ch=new Uint8Array(46+ln), cv=new DataView(ch.buffer);
+    cv.setUint32(0,0x02014b50,true); cv.setUint16(4,20,true); cv.setUint16(6,20,true); cv.setUint16(8,e.flags,true); cv.setUint16(10,0,true);
+    cv.setUint16(12,e.time,true); cv.setUint16(14,e.date,true); cv.setUint32(16,crc,true); cv.setUint32(20,size,true); cv.setUint32(24,size,true);
+    cv.setUint16(28,ln,true); cv.setUint16(30,0,true); cv.setUint16(32,0,true); cv.setUint16(34,0,true); cv.setUint16(36,0,true);
+    cv.setUint32(38,0,true); cv.setUint32(42,off,true); ch.set(nameBytes,46);
+    parts.push(lh,data); cen.push(ch); cdLen+=ch.length; off+=lh.length+data.length;
+  }
+  var out=new Uint8Array(off+cdLen+22), o=0;
+  parts.forEach(function(a){ out.set(a,o); o+=a.length });
+  cen.forEach(function(a){ out.set(a,o); o+=a.length });
+  var ev=new DataView(out.buffer);
+  ev.setUint32(o,0x06054b50,true); ev.setUint16(o+4,0,true); ev.setUint16(o+6,0,true);
+  ev.setUint16(o+8,ents.length,true); ev.setUint16(o+10,ents.length,true);
+  ev.setUint32(o+12,cdLen,true); ev.setUint32(o+16,off,true); ev.setUint16(o+20,0,true);
+  return out;
+}
+function sheetName(s,used){
+  var n=String(s||"مخزن").replace(/[\\\/\?\*\[\]:]/g,"-").replace(/\s+/g," ").trim().slice(0,31)||"مخزن";
+  var base=n,k=2;
+  while(used[n]){ n=(base.slice(0,28)+" "+(k++)).slice(0,31) }
+  used[n]=1; return n;
+}
+function exportXlsx(){
+  if(!S.groups.length){ msg("err","مفيش نتيجة تنزّلها. ارفع الملف وحدّد الأعمدة الأول."); return; }
+  var wb=XLSX.utils.book_new(), used={};
+  var extraCols=S.extras.filter(function(ci){ return ci!==S.map.product&&ci!==S.map.warehouse&&ci!==S.map.level&&ci!==S.map.qty });
+  var sum=[["المخزن","عدد المجموعات","عدد الصفوف","إجمالي الكمية","واطي","عالي","صفوف من غير كمية"]];
+  var tq=0,tr=0,tg=0,tl=0,th=0;
+  S.whs.forEach(function(wh){
+    var t=whTot(wh); tq+=t.qty; tr+=t.rows; tg+=t.groups; tl+=t.low; th+=t.high;
+    sum.push([wh,t.groups,t.rows,t.qty,t.low,t.high,t.noq]);
+  });
+  sum.push(["الإجمالي",tg,tr,tq,tl,th,""]);
+  var sws=XLSX.utils.aoa_to_sheet(sum);
+  sws["!cols"]=[{wch:26},{wch:13},{wch:11},{wch:14},{wch:9},{wch:9},{wch:17}];
+  sws["!views"]=[{RTL:true}];
+  XLSX.utils.book_append_sheet(wb,sws,sheetName("ملخص المخازن",used));
+  S.whs.forEach(function(wh){
+    var head=["#","المجموعة (مفتاح التجميع)","اسم المنتج في الملف","المستوى","الكمية","واطي","عالي"];
+    extraCols.forEach(function(ci){ head.push(S.cols[ci]?S.cols[ci].label:"") });
+    head.push("الشيت","الصف في الملف");
+    var aoa=[head], gi=0;
+    S.groups.forEach(function(g){
+      if(g.wh!==wh) return;
+      gi++;
+      var key=g.norms.join(" + ");
+      g.rows.forEach(function(r){
+        var k=levelKind(r.level), row=[gi,key,r.name,r.level,(r.qty==null?"":r.qty),(k==="low"?r.qty:""),(k==="high"?r.qty:"")];
+        extraCols.forEach(function(ci){ row.push(r.ex[ci]==null?"":r.ex[ci]) });
+        row.push(r.sheet,r.row);
+        aoa.push(row);
+      });
+      var t=gTot(g);
+      var sub=["","إجمالي المجموعة: "+key,"","",t.qty,t.low,t.high];
+      extraCols.forEach(function(){ sub.push("") });
+      sub.push("","");
+      aoa.push(sub);
+    });
+    var w=whTot(wh), tot=["","إجمالي المخزن: "+wh,"","",w.qty,w.low,w.high];
+    extraCols.forEach(function(){ tot.push("") });
+    tot.push("","");
+    aoa.push(tot);
+    var ws=XLSX.utils.aoa_to_sheet(aoa);
+    var cols=[{wch:5},{wch:30},{wch:34},{wch:10},{wch:10},{wch:9},{wch:9}];
+    extraCols.forEach(function(){ cols.push({wch:18}) });
+    cols.push({wch:16},{wch:9});
+    ws["!cols"]=cols;
+    ws["!views"]=[{RTL:true}];
+    XLSX.utils.book_append_sheet(wb,ws,sheetName(wh,used));
+  });
+  var buf=XLSX.write(wb,{bookType:"xlsx",type:"array",compression:false});
+  var bytes=patchXlsx(buf);
+  var d=new Date(), ds=d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);
+  var blob=new Blob([bytes],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download="stocktake-"+ds+".xlsx";
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove() },4000);
+  msg("ok","تم تنزيل الملف: شيت لكل مخزن، وشيت ملخص. صف العناوين مثبّت في كل شيت.");
+}
+$("pickBtn").addEventListener("click",function(){ $("fileInput").click() });
+$("fileInput").addEventListener("change",function(e){ if(e.target.files&&e.target.files[0]) handleFile(e.target.files[0]) });
+var drop=$("drop");
+["dragenter","dragover"].forEach(function(t){ drop.addEventListener(t,function(e){ e.preventDefault(); drop.classList.add("on") }) });
+["dragleave","dragend","drop"].forEach(function(t){ drop.addEventListener(t,function(e){ e.preventDefault(); drop.classList.remove("on") }) });
+drop.addEventListener("drop",function(e){ var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0]; if(f) handleFile(f); else msg("err","الملف مش وصل. جرّب تختاره من الزرار.") });
+$("resetBtn").addEventListener("click",function(){
+  $("fileInfo").classList.add("hidden"); $("step2").classList.add("hidden");
+  $("fileInput").value=""; clearMsg(); S.sheets=[]; S.groups=[]; S.undo=[]; S.unread=[]; S.whs=[];
+  window.scrollTo({top:0,behavior:"smooth"});
+});
+$("buildBtn").addEventListener("click",function(){
+  clearMsg();
+  if(S.map.product==null){ msg("err","اختار عمود «اسم المنتج» الأول — من غيره مش هنعرف نجمّع الأصناف."); return; }
+  collectExtras(); saveMap(); build();
+  if(!S.groups.length){
+    $("step2").classList.add("hidden");
+    msg("err","مفيش صفوف اتقريت من الملف. راجع إن الأعمدة اللي اخترتها فيها بيانات فعلًا، وإن اسم المنتج مش فاضي في الصفوف.");
+    return;
+  }
+  render();
+  $("step2").classList.remove("hidden");
+  $("step2").scrollIntoView({behavior:"smooth",block:"start"});
+});
+$("exportBtn").addEventListener("click",exportXlsx);
+})();
+</script>
+</body>
+</html>
