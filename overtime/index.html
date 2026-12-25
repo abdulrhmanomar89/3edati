@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حاسبة الأوفر تايم والمرتب في مصر 2026 | قانون العمل 14/2025</title>
+<meta name="description" content="احسب أجر الساعات الإضافية في مصر وفق قانون العمل رقم 14 لسنة 2025: زيادة 35% نهاراً و70% ليلاً، وتعويض يوم الراحة. أدخل راتبك وساعاتك.">
+<meta name="theme-color" content="#0f3d3e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f3d3e'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' fill='%23f4f1ea' font-family='Arial'%3E%D8%B9%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --ink:#12211f; --muted:#5a6b68; --bg:#f6f4ef; --card:#ffffff;
+    --brand:#0f3d3e; --brand-2:#12615f; --accent:#c8963e; --line:#e2ded4;
+    --ok:#0f3d3e; --warn:#8a5a00;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
+    line-height:1.8; font-size:17px;
+  }
+  a{color:var(--brand-2)}
+  .wrap{max-width:760px;margin:0 auto;padding:0 18px}
+  header.site{background:var(--brand);color:#f4f1ea;padding:12px 0}
+  header.site .wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .brand{font-size:21px;font-weight:800;color:#f4f1ea;text-decoration:none;letter-spacing:.5px}
+  .crumb{font-size:13px;opacity:.85;color:#f4f1ea}
+  main{padding:26px 0 44px}
+  h1{font-size:28px;line-height:1.4;margin:0 0 10px;font-weight:800}
+  .lede{font-size:17px;color:var(--muted);margin:0 0 22px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:0 0 18px;box-shadow:0 1px 2px rgba(18,33,31,.05)}
+  .grid{display:grid;grid-template-columns:1fr;gap:14px}
+  @media(min-width:560px){.grid{grid-template-columns:1fr 1fr}}
+  .field{display:flex;flex-direction:column;gap:6px}
+  .field label{font-weight:700;font-size:15px}
+  .field .hint{font-weight:400;font-size:13px;color:var(--muted)}
+  input[type=number],input[type=text]{
+    font:inherit;font-size:18px;padding:12px 14px;border:1px solid #cfc9bc;border-radius:10px;
+    background:#fff;color:var(--ink);width:100%;min-height:48px;
+  }
+  input[type=number]{-moz-appearance:textfield;appearance:textfield}
+  input[type=number]::-webkit-outer-spin-button,
+  input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  input:focus{outline:2px solid var(--brand-2);outline-offset:1px;border-color:var(--brand-2)}
+  .rateRow{display:flex;gap:8px;align-items:stretch}
+  .rateRow input{flex:1}
+  .ghost{
+    font:inherit;font-size:13px;padding:0 12px;border:1px solid var(--line);border-radius:10px;
+    background:#f2efe8;color:var(--brand-2);cursor:pointer;white-space:nowrap;min-height:48px;
+  }
+  .ghost:hover{background:#e9e4d9}
+  button.calc{
+    font:inherit;font-size:19px;font-weight:800;width:100%;min-height:54px;margin-top:6px;
+    background:var(--brand);color:#f8f6f0;border:0;border-radius:12px;cursor:pointer;
+  }
+  button.calc:hover{background:var(--brand-2)}
+  button.calc:active{transform:translateY(1px)}
+  .err{color:#a12b2b;font-size:15px;margin:10px 0 0;display:none}
+  .results{display:none}
+  .results.on{display:block}
+  .row{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:11px 0;border-bottom:1px dashed var(--line)}
+  .row:last-of-type{border-bottom:0}
+  .row .lbl{font-size:15px;color:var(--ink);flex:1 1 auto}
+  .row .val{font-size:18px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:left;flex:0 0 auto}
+  .row.total{border-top:2px solid var(--brand);border-bottom:0;margin-top:4px;padding-top:14px}
+  .row.total .lbl{font-weight:800;font-size:16px}
+  .row.total .val{font-size:21px;color:var(--brand)}
+  .row.rest .val{font-weight:700}
+  .note{font-size:14px;color:var(--muted);margin:6px 0 0;background:#f4f1ea;border-radius:10px;padding:10px 12px}
+  .hintline{font-size:13.5px;color:var(--muted);margin:2px 0 10px;padding-inline-start:2px}
+  .sub{display:block;font-size:13px;font-weight:400;color:var(--muted);margin-top:3px}
+  .sources{border-top:1px solid var(--line);margin-top:30px;padding-top:8px;font-size:15px}
+  .sources h2{margin-top:14px}
+  .sources p{margin:0 0 8px}
+  .sources ul{margin:0 0 10px;padding-inline-start:20px}
+  .sources li{margin:5px 0}
+  .sources .review{color:var(--muted);font-size:13.5px}
+  .disclaimer{
+    background:#fff8e8;border:1px solid #eadfbd;border-radius:12px;padding:12px 14px;
+    font-size:15px;color:var(--warn);margin:0 0 22px;
+  }
+  h2{font-size:22px;margin:30px 0 12px;font-weight:800}
+  .faq h3{font-size:17px;margin:18px 0 4px;font-weight:800}
+  .faq p{margin:0;color:var(--ink)}
+  footer.site{border-top:1px solid var(--line);padding:18px 0 104px;color:var(--muted);font-size:14px}
+  @media (max-width:420px){h1{font-size:24px} .row .val{font-size:17px}}
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/">عدتي</a>
+    <span class="crumb">حاسبة الأوفر تايم والمرتب</span>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>حاسبة الأوفر تايم والمرتب في مصر</h1>
+    <p class="lede">احسب أجر ساعاتك الإضافية على أساس قانون العمل رقم 14 لسنة 2025: 35% نهاراً و70% ليلاً. أدخل راتبك وساعاتك، واعرف مستحقاتك قبل أن تناقشها مع صاحب العمل.</p>
+
+    <form class="card" id="calcForm" novalidate>
+      <div class="grid">
+        <div class="field">
+          <label for="salary">الراتب الشهري (جنيه)</label>
+          <input id="salary" type="number" inputmode="decimal" min="0" step="0.01" placeholder="مثال: 8000" required>
+        </div>
+        <div class="field">
+          <label for="days">أيام العمل في الشهر</label>
+          <input id="days" type="number" inputmode="numeric" min="1" max="31" step="1" value="30" required>
+          <span class="hint">باليوم، مثال: 30 يومًا</span>
+        </div>
+        <div class="field">
+          <label for="hours">ساعات العمل اليومية</label>
+          <input id="hours" type="number" inputmode="decimal" min="1" max="24" step="0.5" value="8" required>
+          <span class="hint">بالساعة، مثال: 8 ساعات</span>
+        </div>
+        <div class="field">
+          <label for="rate">أجر الساعة (يحسب تلقائياً أو يدخل يدوياً)</label>
+          <div class="rateRow">
+            <input id="rate" type="number" inputmode="decimal" min="0" step="0.01" placeholder="تلقائي">
+            <button type="button" class="ghost" id="rateAuto">تلقائي</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="otDay">ساعات إضافية نهاراً في الشهر</label>
+          <input id="otDay" type="number" inputmode="decimal" min="0" step="0.5" value="0">
+        </div>
+        <div class="field">
+          <label for="otNight">ساعات إضافية ليلاً في الشهر</label>
+          <input id="otNight" type="number" inputmode="decimal" min="0" step="0.5" value="0">
+        </div>
+        <div class="field">
+          <label for="restHours">ساعات عمل في يوم الراحة <span class="hint">(اختياري)</span></label>
+          <input id="restHours" type="number" inputmode="decimal" min="0" step="0.5" value="0">
+        </div>
+      </div>
+      <button class="calc" type="submit">احسب</button>
+      <p class="err" id="err"></p>
+    </form>
+
+    <section class="card results" id="results" aria-live="polite">
+      <div class="row"><span class="lbl">أجر الساعة العادية</span><span class="val" id="rRate">—</span></div>
+      <p class="hintline">أجر الساعة محسوب تقديريًا من الراتب، وقد يختلف حسب طريقة احتساب الأجر المعتمدة عند صاحب العمل.</p>
+      <div class="row"><span class="lbl">قيمة الساعة الإضافية نهاراً بزيادة 35%<span class="sub" id="rDaySub"></span></span><span class="val" id="rDay">—</span></div>
+      <div class="row"><span class="lbl">قيمة الساعة الإضافية ليلاً بزيادة 70%<span class="sub" id="rNightSub"></span></span><span class="val" id="rNight">—</span></div>
+      <div class="row rest"><span class="lbl">يوم الراحة (أجر يوم كامل + يوم بديل)</span><span class="val" id="rRest">—</span></div>
+      <p class="note"><strong>يعني — على قراءة الحاسبة لنص المادة — بتاخد أجر يوم كامل عن اليوم ده، وكمان يوم راحة بديل في الأسبوع اللي بعده.</strong><br>يوم الراحة: يستحق العامل مثل أجره عن هذا اليوم، ويُمنح يوماً آخر عوضاً عنه خلال الأسبوع التالي.</p>
+      <div class="row total"><span class="lbl">إجمالي الأوفر تايم</span><span class="val" id="rTotal">—</span></div>
+      <div class="row total"><span class="lbl">المرتب مع الأوفر تايم</span><span class="val" id="rAll">—</span></div>
+    </section>
+
+    <p class="note" id="presenceNote">حد الوجود في المنشأة 12 ساعة في اليوم يشمل وقت الوجود كله، ومنه فترات الراحة، فالحاسبة دي تقدير للأجر وليست حكماً على قانونية الجدول.</p>
+
+    <p class="disclaimer" id="disclaimer">الأرقام استرشادية، ولا تشمل الضرائب والتأمينات. وأقصى وجود للعامل في المنشأة 12 ساعة في اليوم. هذه حاسبة إرشادية وليست استشارة قانونية، والتطبيق الفعلي قد يختلف حسب الحالة واللائحة.</p>
+
+    <section class="faq">
+      <h2>أسئلة شائعة</h2>
+
+      <h3>نسبة الأوفر تايم في مصر؟</h3>
+      <p>35% نهاراً و70% ليلاً على أجر الساعة، وفق المادة 121 من قانون العمل 14 لسنة 2025.</p>
+
+      <h3>هل 25% و50% صحيحة؟</h3>
+      <p>لا، ليست في القانون الحالي ولا في القانون السابق.</p>
+
+      <h3>كيف يُحسب أجر الساعة من الراتب؟</h3>
+      <p>الراتب الشهري مقسوماً على (أيام العمل × ساعات العمل اليومية).</p>
+
+      <h3>هل يوم الراحة أوفر تايم؟</h3>
+      <p>يُستحق مثل الأجر عن هذا اليوم، ويُمنح يوم آخر عوضاً عنه خلال الأسبوع التالي. وحتى الساعات القليلة التي تعملها في يوم الراحة تُحسب أجر يوم كامل عند التطبيق. وهذا قراءة لنص المادة، وليس حكماً قضائياً مستقراً.</p>
+
+      <h3>هل هناك حد أقصى للساعات الإضافية؟</h3>
+      <p>قرار وزير العمل 291 لسنة 2025 ترك تحديده للمجلس الأعلى للحوار الاجتماعي ولم يصدر نص معلن به، وأقصى وجود للعامل في المنشأة 12 ساعة في اليوم.</p>
+    </section>
+
+    <section class="sources">
+      <h2>المصادر</h2>
+      <p>قانون العمل رقم 14 لسنة 2025، المادة 121 والمادة 117، الجريدة الرسمية العدد 18 تابع في 3 مايو 2025.</p>
+      <ul>
+        <li><a href="https://faolex.fao.org/docs/pdf/egy238132.pdf" target="_blank" rel="noopener">الجريدة الرسمية، العدد 18 تابع، 3 مايو 2025 (PDF)</a></li>
+        <li><a href="https://portal.eta.gov.eg/sites/default/files/2026-03/law.no_.14.of_.2025.pdf" target="_blank" rel="noopener">نص القانون كاملًا على بوابة مصلحة الضرائب المصرية (PDF)</a></li>
+        <li><a href="https://fahmqanon.com/laws/14-2025/121" target="_blank" rel="noopener">المادة 121: نسبة 35% نهارًا و70% ليلًا</a></li>
+        <li><a href="https://fahmqanon.com/laws/14-2025/117" target="_blank" rel="noopener">المادة 117: 8 ساعات يوميًا و48 ساعة أسبوعيًا</a></li>
+      </ul>
+      <p class="review">آخر مراجعة للصفحة: 25 ديسمبر 2026.</p>
+    </section>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap"><a href="/">عدتي</a> — أدوات مجانية، بدون تسجيل.</div>
+</footer>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var salaryEl=$('salary'), daysEl=$('days'), hoursEl=$('hours'), rateEl=$('rate'),
+      dayEl=$('otDay'), nightEl=$('otNight'), restEl=$('restHours'),
+      form=$('calcForm'), results=$('results'), err=$('err');
+  var rateManual = false;
+
+  function normalize(s){
+    return String(s||'')
+      .replace(/[\u0660-\u0669]/g, function(d){ return String(d.charCodeAt(0)-0x0660); })
+      .replace(/[\u06F0-\u06F9]/g, function(d){ return String(d.charCodeAt(0)-0x06F0); })
+      .replace(/[,\u066C\s]/g,'');
+  }
+  function num(el){
+    var raw = normalize(el.value).trim();
+    if(raw === '') return null;
+    var n = parseFloat(raw);
+    if(!isFinite(n)) return null;
+    return n;
+  }
+  function clamp0(n){ return (n===null || !isFinite(n) || n<0) ? 0 : n; }
+  function money(n){
+    if(!isFinite(n)) n = 0;
+    return new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n) + ' جنيه';
+  }
+  function hoursText(n){
+    var t = (Math.round(n*100)/100).toString();
+    return t + ' ' + (n === 1 ? 'ساعة' : 'ساعات');
+  }
+  function baseRate(){
+    var s = clamp0(num(salaryEl));
+    var d = num(daysEl); var h = num(hoursEl);
+    if(!d || d<=0) d = 30;
+    if(!h || h<=0) h = 8;
+    if(s<=0) return 0;
+    return s/(d*h);
+  }
+  function syncAutoRate(){
+    if(rateManual) return;
+    var r = baseRate();
+    rateEl.value = (isFinite(r) && r>0) ? (Math.round(r*100)/100).toFixed(2) : '';
+  }
+
+  rateEl.addEventListener('input', function(){ rateManual = rateEl.value.trim() !== ''; });
+  $('rateAuto').addEventListener('click', function(){ rateManual = false; syncAutoRate(); });
+  ['salary','days','hours'].forEach(function(id){
+    $(id).addEventListener('input', function(){ syncAutoRate(); recalc(); });
+  });
+  ['otDay','otNight','restHours'].forEach(function(id){
+    $(id).addEventListener('input', recalc);
+  });
+
+  function showErr(msg){ err.textContent = msg; err.style.display = 'block'; }
+  function clearErr(){ err.textContent=''; err.style.display='none'; }
+
+  function validate(salary, days, hpd, rate, dayH, nightH, restH){
+    if(salary === null) return 'أدخل الراتب الشهري أولًا.';
+    if(salary <= 0) return 'الراتب الشهري لازم يكون أكبر من صفر.';
+    if(days === null) return 'أدخل أيام العمل في الشهر.';
+    if(days <= 0 || days > 31) return 'أيام العمل في الشهر لازم تكون بين 1 و31 يومًا.';
+    if(hpd === null) return 'أدخل ساعات العمل اليومية.';
+    if(hpd <= 0 || hpd > 24) return 'ساعات العمل اليومية لازم تكون أكبر من صفر وبحد أقصى 24 ساعة.';
+    if(rate !== null && rate <= 0) return 'أجر الساعة لازم يكون أكبر من صفر، أو اتركه فارغًا ليُحسب تلقائيًا.';
+    if(dayH < 0 || nightH < 0 || restH < 0) return 'الساعات لا تكون بالسالب. اكتب صفرًا أو أكثر.';
+    if(dayH > 200 || nightH > 200) return 'الساعات الإضافية في الشهر تبدو غير واقعية: الحد الأقصى هنا 200 ساعة في الشهر. راجع الرقم.';
+    if(restH > 24) return 'ساعات العمل في يوم الراحة لا تزيد عن 24 ساعة.';
+    return null;
+  }
+
+  function calc(showErrors){
+    var salary = num(salaryEl);
+    var days = num(daysEl);
+    var hpd = num(hoursEl);
+    var rate = num(rateEl);
+    var dayH = num(dayEl); if(dayH === null) dayH = 0;
+    var nightH = num(nightEl); if(nightH === null) nightH = 0;
+    var restH = num(restEl); if(restH === null) restH = 0;
+
+    var msg = validate(salary, days, hpd, rate, dayH, nightH, restH);
+    if(msg){
+      results.classList.remove('on');
+      if(showErrors) showErr(msg); else clearErr();
+      return false;
+    }
+    clearErr();
+
+    var rateV = (rateManual && rate !== null && rate > 0) ? rate : salary/(days*hpd);
+    if(!rateManual) rateEl.value = (Math.round(rateV*100)/100).toFixed(2);
+
+    var dRate = rateV*1.35;
+    var nRate = rateV*1.70;
+    var dayPay = dRate*dayH;
+    var nightPay = nRate*nightH;
+    var dailyWage = salary/days;
+    var restPay = restH > 0 ? dailyWage : 0;
+    var total = dayPay + nightPay + restPay;
+    var all = salary + total;
+
+    if(!isFinite(rateV) || !isFinite(total) || !isFinite(all)){
+      results.classList.remove('on');
+      if(showErrors) showErr('راجع الأرقام المدخلة.');
+      return false;
+    }
+
+    $('rRate').textContent = money(rateV);
+    $('rDay').textContent = money(dRate) + ' / ساعة';
+    $('rDaySub').textContent = '× ' + hoursText(dayH) + ' = ' + money(dayPay);
+    $('rNight').textContent = money(nRate) + ' / ساعة';
+    $('rNightSub').textContent = '× ' + hoursText(nightH) + ' = ' + money(nightPay);
+    $('rRest').textContent = money(restPay);
+    $('rTotal').textContent = money(total);
+    $('rAll').textContent = money(all);
+    results.classList.add('on');
+    return true;
+  }
+
+  function recalc(){ if(results.classList.contains('on')) calc(false); }
+
+  form.addEventListener('submit', function(e){ e.preventDefault(); calc(true); });
+  syncAutoRate();
+})();
+</script>
+</body>
+</html>
