@@ -186,7 +186,7 @@ function norm(s){
   s=s.replace(/[أإآٱ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/ؤ/g,"و").replace(/ئ/g,"ي");
   s=s.replace(/[\u0660-\u0669]/g,function(d){return String.fromCharCode(d.charCodeAt(0)-1632+48)});
   s=s.replace(/[\u06F0-\u06F9]/g,function(d){return String.fromCharCode(d.charCodeAt(0)-1776+48)});
-  s=s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
+  s=s.toLowerCase().replace(/[^\p{L}\p{N}\-._\/]+/gu," ").replace(/\s+/g," ").trim();
   return s;
 }
 function num(v){
@@ -285,7 +285,7 @@ function markSheets(){
 function renderFile(){
   var h="";
   S.sheets.forEach(function(s,ix){
-    h+='<label class="chk"><input type="checkbox" data-s="'+ix+'"'+(s.keep?" checked":"")+'><span>'+esc(s.name)+(s.skip?' <span style="color:#8a5a00;font-size:12.5px">(مستبعد: صفوفه موجودة في شيت تاني)</span>':'')+'</span><span style="color:#5a6b68;font-size:13px;white-space:nowrap">'+(s.rows?s.rows+" صف":"فاضي")+(s.hr>0?" · صف "+(s.hr+1):"")+'</span></label>';
+    h+='<label class="chk"><input type="checkbox" data-s="'+ix+'"'+(s.keep?" checked":"")+'><span><span dir="ltr" style="display:inline-block;text-align:right;unicode-bidi:isolate">'+esc(s.name)+'</span>'+(s.skip?' <span style="color:#8a5a00;font-size:12.5px">(مستبعد: صفوفه في شيت تاني)</span>':'')+'</span><span style="color:#5a6b68;font-size:13px;white-space:nowrap">'+(s.rows?s.rows+" صف":"فاضي")+'</span></label>';
   });
   $("sheets").innerHTML=h;
   $("sheets").querySelectorAll("input").forEach(function(cb){
