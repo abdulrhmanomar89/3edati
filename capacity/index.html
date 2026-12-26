@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>شيت سعة المخازن اليومي | عدتي</title>
+<meta name="description" content="ارفع تقرير المخزون اليومي، والأداة تجمّع الأطنان لكل مخزن وتحطها في شيت السعة بتاريخ النهارده وتنزّله جاهز. كل حاجة جوه المتصفح.">
+<meta name="theme-color" content="#0f3d3e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f3d3e'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' fill='%23f4f1ea' font-family='Arial'%3E%D8%B9%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --ink:#12211f; --muted:#5a6b68; --bg:#f6f4ef; --card:#ffffff;
+    --brand:#0f3d3e; --brand-2:#12615f; --accent:#c8963e; --line:#e2ded4;
+    --ok:#0f3d3e; --warn:#8a5a00; --bad:#a12b2b; --soft:#f2efe8;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.75;font-size:17px}
+  a{color:var(--brand-2)}
+  .wrap{max-width:760px;margin:0 auto;padding:0 16px}
+  header.site{background:var(--brand);color:#f4f1ea;padding:12px 0}
+  header.site .wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .brand{font-size:21px;font-weight:800;color:#f4f1ea;text-decoration:none;letter-spacing:.5px}
+  .crumb{font-size:13px;opacity:.85;color:#f4f1ea}
+  main{padding:22px 0 44px}
+  h1{font-size:26px;line-height:1.4;margin:0 0 10px;font-weight:800}
+  .lede{font-size:16.5px;color:var(--muted);margin:0 0 16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 16px;box-shadow:0 1px 2px rgba(18,33,31,.05)}
+  h2{font-size:19px;margin:0 0 8px;font-weight:800}
+  h3{font-size:16px;margin:16px 0 6px;font-weight:800}
+  .priv{background:#eef4f2;border:1px solid #cfe0db;border-radius:12px;padding:10px 12px;font-size:15px;color:var(--brand);margin:0 0 16px}
+  .drop{border:2px dashed #c3bcae;border-radius:14px;background:#faf8f3;padding:16px 14px;text-align:center}
+  .drop.on{border-color:var(--brand-2);background:#eef4f2}
+  .drop .big{font-weight:800;font-size:17px;margin:0 0 4px}
+  .drop .sm{font-size:14px;color:var(--muted);margin:0 0 12px}
+  .btn{font:inherit;font-size:17px;font-weight:800;min-height:50px;padding:0 16px;background:var(--brand);color:#f8f6f0;border:0;border-radius:12px;cursor:pointer;width:100%}
+  .btn:hover{background:var(--brand-2)}
+  .btn:disabled{background:#9aa8a6;cursor:default}
+  .btn.ghost{background:var(--soft);color:var(--brand-2);border:1px solid var(--line);font-size:15px;min-height:46px;width:auto;padding:0 14px;font-weight:700}
+  .btn.mini{font-size:13.5px;min-height:38px;width:auto;padding:0 10px;border-radius:9px;background:var(--soft);color:var(--brand-2);border:1px solid var(--line);font-weight:700}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  .msg{font-size:15px;margin:10px 0 0;padding:10px 12px;border-radius:10px;display:none}
+  .msg.on{display:block}
+  .msg.err{background:#fdecec;color:var(--bad);border:1px solid #f3cfcf}
+  .msg.ok{background:#eef4f2;color:var(--brand);border:1px solid #cfe0db}
+  .msg.warn{background:#fff8e8;color:var(--warn);border:1px solid #eadfbd}
+  .step{font-size:13px;font-weight:800;color:var(--accent);letter-spacing:.4px;margin:0 0 2px}
+  .fileline{background:var(--soft);border-radius:10px;padding:9px 12px;font-size:14.5px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .fileline b{font-weight:700}
+  .fileline span{color:var(--muted);font-size:13.5px}
+  .tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:8px 0 0}
+  table.brk{width:100%;border-collapse:collapse;font-size:14px}
+  table.brk th,table.brk td{border-bottom:1px solid var(--line);padding:6px 6px;text-align:right;vertical-align:top}
+  table.brk th{background:#f7f5ef;font-size:12.5px;color:var(--muted);font-weight:700}
+  table.brk td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media (max-width:340px){.grid2{grid-template-columns:1fr}}
+  .field{display:flex;flex-direction:column;gap:4px;margin:0 0 10px}
+  .field label{font-weight:700;font-size:14.5px}
+  .field .hint{font-weight:400;font-size:12.5px;color:var(--muted);line-height:1.5}
+  input[type=number],input[type=date]{font:inherit;font-size:16px;padding:9px 10px;border:1px solid #cfc9bc;border-radius:10px;background:#fff;color:var(--ink);width:100%;min-height:46px}
+  input:focus{outline:2px solid var(--brand-2);outline-offset:1px;border-color:var(--brand-2)}
+  .grp{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px;background:#fbfaf6}
+  .grp .gt{font-weight:800;font-size:15px;margin:0 0 2px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .grp .gt small{font-weight:400;color:var(--muted);font-size:12.5px}
+  .hidden{display:none!important}
+  /* sheet preview */
+  .sheetdate{margin:0 0 8px;font-size:14px;color:var(--muted)}
+  .sheetdate b{color:var(--ink);font-size:16px}
+  .tblscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 0 0}
+  table.res{width:100%;border-collapse:collapse;font-size:11.5px}
+  table.res th,table.res td{border:1px solid #cfc9bc;padding:5px 3px;text-align:center;vertical-align:middle}
+  table.res th{background:#f7f5ef;font-size:12px;color:#3d4a48;font-weight:700;white-space:nowrap}
+  table.res td:first-child,table.res th:first-child{text-align:right;padding-inline-start:6px}
+  table.res td.n{font-variant-numeric:tabular-nums;white-space:nowrap;background:#fdfcf7;direction:ltr}
+  table.res tr:nth-child(even) td{background:#faf8f2}
+  table.res tr:nth-child(even) td.n{background:#f6f2e8}
+  .tots{margin:12px 0 0}
+  .totline{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-top:1px dashed var(--line);padding:7px 2px}
+  .totline:last-child{border-bottom:1px dashed var(--line)}
+  .totline span{font-size:14px;color:var(--muted)}
+  .totline b{font-size:17px;font-variant-numeric:tabular-nums}
+  .note{font-size:13.5px;color:var(--muted);margin:10px 0 0}
+  footer.site{border-top:1px solid var(--line);padding:18px 0 104px;color:var(--muted);font-size:13.5px}
+  @media (max-width:420px){h1{font-size:22px}}
+  @media (max-width:380px){table.res{font-size:11px}table.res th,table.res td{padding:5px 2px}}
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="../">عدتي</a>
+    <span class="crumb">شيت السعة اليومي</span>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>شيت سعة المخازن اليومي</h1>
+    <p class="lede">ارفع تقرير المخزون بتاع النهارده، والأداة تجمّع الأطنان لكل مخزن، وتحطها في شيت السعة بتاريخ النهارده، وتنزّله جاهز.</p>
+
+    <p class="priv"><strong>ملفك بيفضل على جهازك:</strong> كل الحساب بيحصل جوه المتصفح، والملف مش بيترفع على أي سيرفر ومش بيخرج من تليفونك.</p>
+
+    <section class="card" id="step1">
+      <p class="step">الخطوة ١</p>
+      <h2>ارفع تقرير المخزون</h2>
+      <div class="drop" id="drop">
+        <p class="big">اسحب تقرير المخزون هنا</p>
+        <p class="sm">أو اختار الملف من تليفونك — .xlsx أو .xls</p>
+        <button class="btn" type="button" id="pickReport">اختار تقرير المخزون</button>
+        <input type="file" id="reportInput" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" class="hidden">
+      </div>
+      <p class="msg" id="reportMsg"></p>
+      <div id="reportInfo" class="hidden">
+        <div class="fileline" id="reportFile"></div>
+        <h3>الوزن اللي اتقرا من التقرير</h3>
+        <div class="tblwrap">
+          <table class="brk" id="breakdown"><thead><tr><th>存放地点 (مكان التخزين)</th><th>الوزن (طن)</th><th>راح فين في الشيت</th></tr></thead><tbody></tbody></table>
+        </div>
+        <p class="msg warn" id="unknownMsg"></p>
+      </div>
+    </section>
+
+    <section class="card hidden" id="step2">
+      <p class="step">الخطوة ٢</p>
+      <h2>القيم اللي بتتكتب كل يوم</h2>
+      <p class="note" style="margin:0 0 12px">السعات والـRM مش موجودين في التقرير، فبنحطّهم هنا. القيم اللي تحت هي قيمك المعتادة — غيّر أي رقم قبل التنزيل.</p>
+
+      <div class="field">
+        <label for="dateInput">تاريخ الشيت</label>
+        <input type="date" id="dateInput">
+        <span class="hint" id="dateHint"></span>
+      </div>
+
+      <h3 style="margin-top:6px">السعات (طن)</h3>
+      <div class="grid2" id="capFields"></div>
+
+      <h3>RM لكل مخزن (طن)</h3>
+      <div class="grid2" id="rmFields"></div>
+
+      <div class="row" style="margin-top:6px">
+        <button class="btn mini" type="button" id="resetVals">رجّع القيم الافتراضية</button>
+      </div>
+    </section>
+
+    <section class="card hidden" id="step3">
+      <p class="step">الخطوة ٣</p>
+      <h2>النتيجة</h2>
+      <div class="sheetbox" id="sheetBox"></div>
+      <div class="tots" id="tots"></div>
+
+      <h3>ملف الـcapacity (اختياري)</h3>
+      <p class="note" style="margin:0 0 10px">لو رفعت ملف الـcapacity، بنضيف عليه شيت بتاريخ النهارده وبنرجّعلك الملف كامل زي ما هو. ولو مرفعتوش، بنعمللك ملف فيه شيت النهارده لوحده.</p>
+      <div class="drop" id="capDrop" style="padding:12px">
+        <p class="sm" style="margin:0 0 10px">ارفع ملف الـcapacity (نفس ملفك اللي فيه شيتات الأيام)</p>
+        <button class="btn ghost" type="button" id="pickCap">اختار ملف الـcapacity</button>
+        <input type="file" id="capInput" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" class="hidden">
+      </div>
+      <p class="msg" id="capMsg"></p>
+      <div class="fileline hidden" id="capFile" style="margin-top:10px"></div>
+
+      <div class="row" style="margin-top:14px">
+        <button class="btn" type="button" id="dlSheet">نزّل شيت النهارده</button>
+        <button class="btn ghost hidden" type="button" id="dlFull">نزّل ملف الـcapacity كامل</button>
+      </div>
+      <p class="msg" id="dlMsg"></p>
+    </section>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">عدتي — أدوات مجانية، بدون تسجيل.</div>
+</footer>
+<script src="xlsx.full.min.js"></script>
+<script src="template.js"></script>
+<script src="app.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
