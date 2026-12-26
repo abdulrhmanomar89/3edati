@@ -5,81 +5,357 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>عدتي | أدوات عربية مجانية للشغل والحساب</title>
 <meta name="description" content="عدتي: أدوات عربية مجانية وسريعة تحسب لك أرقام شغلك ويومك، بدون تسجيل وبدون تعقيد.">
-<meta name="theme-color" content="#0f3d3e">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f3d3e'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' fill='%23f4f1ea' font-family='Arial'%3E%D8%B9%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#0b0a10">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%237c5cf6'/%3E%3Ctext x='50' y='70' font-size='56' text-anchor='middle' fill='%23ffffff' font-family='Arial'%3E%D8%B9%3C/text%3E%3C/svg%3E">
 <style>
   :root{
-    --ink:#12211f; --muted:#5a6b68; --bg:#f6f4ef; --card:#ffffff;
-    --brand:#0f3d3e; --brand-2:#12615f; --accent:#c8963e; --line:#e2ded4;
+    --bg:#0b0a10; --surface:#15131d; --surface-2:#1a1824; --line:#282334; --line-2:#342d47;
+    --text:#f3f1f9; --muted:#a6a0b8; --accent:#7c5cf6; --accent-2:#a394ff;
+    --glow:rgba(124,92,246,.45);
+    --r-lg:18px; --r-md:14px; --r-sm:10px;
   }
   *{box-sizing:border-box}
-  html{-webkit-text-size-adjust:100%}
+  html{-webkit-text-size-adjust:100%; scroll-behavior:smooth}
   body{
-    margin:0; background:var(--bg); color:var(--ink);
-    font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
-    line-height:1.75; font-size:17px;
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;
+    line-height:1.7; font-size:16px;
+    -webkit-font-smoothing:antialiased;
   }
-  a{color:var(--brand-2)}
-  .wrap{max-width:720px;margin:0 auto;padding:0 18px}
-  header.site{background:var(--brand);color:#f4f1ea;padding:14px 0}
-  header.site .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px}
-  .brand{font-size:22px;font-weight:800;color:#f4f1ea;text-decoration:none;letter-spacing:.5px}
-  .brand small{font-weight:400;font-size:13px;opacity:.8;margin-inline-start:8px}
-  main{padding:36px 0 56px}
-  h1{font-size:30px;line-height:1.35;margin:0 0 12px}
-  .lede{font-size:18px;color:var(--muted);margin:0 0 28px}
+  a{color:inherit}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+  [hidden]{display:none !important}
+  :focus-visible{outline:2px solid var(--accent-2);outline-offset:2px;border-radius:8px}
+
+  /* ---------- header ---------- */
+  header.site{position:sticky;top:0;z-index:20;background:rgba(11,10,16,.96);border-bottom:1px solid var(--line)}
+  .bar{display:flex;align-items:center;gap:14px;min-height:64px}
+  .brand{display:inline-flex;align-items:center;gap:9px;text-decoration:none;margin-inline-end:auto}
+  .mark{
+    width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:0 0 auto;
+    background:linear-gradient(160deg,#8b6bff,#5c3ce0);color:#fff;font-weight:800;font-size:19px;
+    box-shadow:0 6px 18px -8px var(--glow);
+  }
+  .brand .name{font-weight:800;font-size:21px;letter-spacing:.2px}
+  .nav{display:flex;align-items:center;gap:4px}
+  .nav a{
+    display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:11px;
+    text-decoration:none;color:var(--muted);font-size:15px;font-weight:600;white-space:nowrap;
+    border:1px solid transparent;transition:color .15s,border-color .15s,background .15s;
+  }
+  .nav a:hover{color:var(--text);background:#17151f}
+  .nav a.active{color:#fff;background:rgba(124,92,246,.14);border-color:#4a3a86}
+  .cta{
+    display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;
+    background:linear-gradient(180deg,#8b6bff,#6d4bf0);color:#fff;text-decoration:none;
+    font-size:15px;font-weight:800;white-space:nowrap;
+    box-shadow:0 0 0 1px rgba(163,148,255,.35),0 10px 26px -10px var(--glow);
+    transition:transform .15s,box-shadow .15s;
+  }
+  .cta:hover{transform:translateY(-1px);box-shadow:0 0 0 1px rgba(163,148,255,.55),0 14px 30px -10px var(--glow)}
+  .cta svg{flex:0 0 auto}
+
+  /* ---------- hero ---------- */
+  .hero{
+    position:relative;padding:56px 0 8px;text-align:center;
+    background:radial-gradient(70% 55% at 50% -8%,rgba(124,92,246,.18),transparent 70%);
+  }
+  .hero h1{
+    margin:0 auto;max-width:19ch;font-size:clamp(28px,5.2vw,46px);line-height:1.32;font-weight:800;letter-spacing:-.2px;
+  }
+  .grad{
+    background:linear-gradient(180deg,#b0a3ff,#7c5cf6);-webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .sub{margin:14px auto 0;max-width:46ch;color:var(--muted);font-size:clamp(15px,2.2vw,17px)}
+
+  /* ---------- search ---------- */
+  .search{margin:32px auto 0;max-width:560px}
+  .search label{display:block;text-align:start;margin:0 4px 8px;font-size:13.5px;font-weight:700;color:var(--muted)}
+  .field{position:relative}
+  .field input{
+    width:100%;min-height:52px;border-radius:var(--r-md);
+    background:var(--surface-2);border:1px solid var(--line-2);color:var(--text);
+    font:inherit;font-size:16px;padding-block:12px;padding-inline:48px 16px;
+    transition:border-color .15s,box-shadow .15s;
+  }
+  .field input::placeholder{color:#8e88a2}
+  .field input:focus{outline:none;border-color:#6a52c9;box-shadow:0 0 0 3px rgba(124,92,246,.18)}
+  .field .lens{
+    position:absolute;inset-inline-start:16px;top:50%;transform:translateY(-50%);
+    color:#a6a0b8;pointer-events:none;display:flex;
+  }
+
+  /* ---------- chips ---------- */
+  .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:22px auto 0;max-width:760px}
+  .chip{
+    display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;
+    background:var(--surface);border:1px solid var(--line);color:var(--muted);
+    font:inherit;font-size:14.5px;font-weight:700;cursor:pointer;
+    transition:color .15s,border-color .15s,background .15s,box-shadow .15s;
+  }
+  .chip:hover{color:var(--text);border-color:var(--line-2)}
+  .chip .n{
+    display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;
+    background:#221e2e;color:#c9c3da;font-size:12.5px;font-weight:800;
+  }
+  .chip .tick{display:none}
+  .chip[aria-pressed="true"]{
+    background:linear-gradient(180deg,#7c5cf6,#6a45e8);border-color:#8f78ff;color:#fff;
+    box-shadow:0 0 0 1px rgba(163,148,255,.45),0 10px 24px -10px var(--glow);
+  }
+  .chip[aria-pressed="true"] .n{background:rgba(255,255,255,.22);color:#fff}
+  .chip[aria-pressed="true"] .tick{display:block}
+
+  /* ---------- cards ---------- */
+  .tools{padding:44px 0 8px}
+  .grid{display:grid;grid-template-columns:1fr;gap:16px}
+  @media(min-width:600px){.grid{grid-template-columns:repeat(2,1fr)}}
+  @media(min-width:1000px){.grid{grid-template-columns:repeat(4,1fr)}}
   .card{
-    display:block;background:var(--card);border:1px solid var(--line);border-radius:16px;
-    padding:20px;text-decoration:none;color:inherit;
-    box-shadow:0 1px 2px rgba(18,33,31,.05);
+    display:flex;flex-direction:column;gap:10px;padding:18px;border-radius:var(--r-lg);
+    background:var(--surface);border:1px solid var(--line);text-decoration:none;color:inherit;
+    transition:border-color .18s,transform .18s,box-shadow .18s,background .18s;
   }
-  .card:hover,.card:focus{border-color:var(--brand-2)}
-  .card + .card{margin-top:14px}
-  .card h2{font-size:20px;margin:0 0 6px}
-  .card p{margin:0;color:var(--muted);font-size:15px}
-  .card .go{display:inline-block;margin-top:12px;color:var(--brand-2);font-weight:700;font-size:15px}
-  footer.site{border-top:1px solid var(--line);padding:18px 0 104px;color:var(--muted);font-size:14px}
-  @media (max-width:420px){h1{font-size:26px}}
+  .card:hover,.card:focus-visible{
+    border-color:#4b3d7a;background:#181521;transform:translateY(-2px);
+    box-shadow:0 16px 34px -22px rgba(0,0,0,.9),0 0 0 1px rgba(124,92,246,.18);
+  }
+  .cardTop{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .ic{
+    width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:0 0 auto;
+    background:#282141;border:1px solid #3b2f61;color:#b4a5ff;
+  }
+  .cat{
+    display:inline-flex;align-items:center;height:28px;padding:0 11px;border-radius:999px;
+    background:#1e1b29;border:1px solid var(--line);color:#b8b2c8;font-size:12.5px;font-weight:700;
+  }
+  .card h2{margin:2px 0 0;font-size:17.5px;font-weight:800;line-height:1.45;text-align:center}
+  .card p{
+    margin:0;color:var(--muted);font-size:14px;line-height:1.65;text-align:center;
+    display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;
+    min-height:calc(2 * 1.65em);
+  }
+  .open{
+    margin-top:auto;padding-top:12px;display:flex;align-items:center;gap:6px;
+    justify-content:flex-end;color:var(--accent-2);font-size:14px;font-weight:800;
+  }
+  .open svg{flex:0 0 auto;transition:transform .18s}
+  .card:hover .open svg{transform:translateX(-3px)}
+  .empty{margin:26px 0 0;text-align:center;color:var(--muted);font-size:15px}
+
+  /* ---------- about + footer ---------- */
+  .about{margin:48px 0 0;padding:22px;border:1px solid var(--line);border-radius:var(--r-lg);background:#100e17}
+  .about h2{margin:0 0 8px;font-size:18px}
+  .about p{margin:0;color:var(--muted);font-size:15px;max-width:70ch}
+  footer.site{margin-top:40px;border-top:1px solid var(--line);padding:22px 0 40px;color:var(--muted);font-size:14px}
+  footer.site .wrap{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between}
+  footer.site a{color:var(--muted);text-decoration:none}
+  footer.site a:hover{color:var(--text)}
+
+  @media(max-width:760px){
+    .nav{display:none}
+    .hero{padding:34px 0 4px}
+    .bar{min-height:60px;gap:10px}
+    .cta{padding:0 14px;font-size:14px}
+    .about{margin-top:36px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *{transition:none !important}
+    .card:hover{transform:none}
+  }
 </style>
 </head>
 <body>
+
 <header class="site">
-  <div class="wrap">
-    <a class="brand" href="./">عدتي</a>
+  <div class="wrap bar">
+    <a class="brand" href="./" aria-label="عدتي — الصفحة الرئيسية">
+      <span class="mark" aria-hidden="true">ع</span>
+      <span class="name">عدتي</span>
+    </a>
+    <nav class="nav" aria-label="التنقل">
+      <a class="active" href="./" aria-current="page">الرئيسية</a>
+      <a href="#tools">الأدوات</a>
+      <a href="#about">عن عدتي</a>
+    </nav>
+    <a class="cta" href="overtime/">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      احسب أوفر تايم
+    </a>
   </div>
 </header>
+
 <main>
+  <section class="hero">
+    <div class="wrap">
+      <h1>أدوات عربية تخلّص لك <span class="grad">حسابات الشغل</span></h1>
+      <p class="sub">حاسبات وشيتات جاهزة للموبايل، من غير تسجيل، وبياناتك بتفضل على جهازك.</p>
+
+      <div class="search">
+        <label for="q">البحث في الأدوات</label>
+        <div class="field">
+          <span class="lens" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>
+          </span>
+          <input id="q" type="search" autocomplete="off" placeholder="ابحث عن أداة (مثال: أوفر تايم، فاتورة، جرد)" aria-describedby="hint">
+        </div>
+        <p id="hint" hidden>اكتب اسم الأداة أو الكلمة اللي بتدور عليها.</p>
+      </div>
+
+      <div class="chips" role="group" aria-label="تصفية الأدوات حسب النوع">
+        <button type="button" class="chip" data-cat="all" aria-pressed="true">
+          <svg class="tick" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg>
+          جميع الأدوات <span class="n">4</span>
+        </button>
+        <button type="button" class="chip" data-cat="salary" aria-pressed="false">
+          <svg class="tick" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg>
+          رواتب <span class="n">1</span>
+        </button>
+        <button type="button" class="chip" data-cat="invoice" aria-pressed="false">
+          <svg class="tick" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg>
+          فواتير <span class="n">1</span>
+        </button>
+        <button type="button" class="chip" data-cat="stock" aria-pressed="false">
+          <svg class="tick" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg>
+          مخزون <span class="n">2</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="tools" id="tools" aria-label="الأدوات">
+    <div class="wrap">
+      <div class="grid" id="grid">
+
+        <a class="card" href="overtime/" data-cat="salary"
+           data-search="حاسبة الاوفر تايم والمرتب اوفير تايم اضافي ساعات اضافية راتب مرتب يوم الراحة قانون العمل 14 لسنة 2025 حساب الاجر">
+          <span class="cardTop">
+            <span class="ic" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 1.8"/></svg>
+            </span>
+            <span class="cat">رواتب</span>
+          </span>
+          <h2>حاسبة الأوفر تايم والمرتب</h2>
+          <p>احسب أجر ساعاتك الإضافية نهاراً وليلاً ويوم الراحة حسب قانون العمل.</p>
+          <span class="open">فتح الأداة
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg>
+          </span>
+        </a>
+
+        <a class="card" href="invoice/" data-cat="invoice"
+           data-search="مولد الفواتير فاتورة فاتوره طباعة pdf ضريبة خصم اجمالي بنود حساب عميل بائع">
+          <span class="cardTop">
+            <span class="ic" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>
+            </span>
+            <span class="cat">فواتير</span>
+          </span>
+          <h2>مولّد الفواتير</h2>
+          <p>اكتب البنود، ويحسب الإجمالي والخصم والضريبة، واطبعها أو احفظها PDF.</p>
+          <span class="open">فتح الأداة
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg>
+          </span>
+        </a>
+
+        <a class="card" href="stocktake/" data-cat="stock"
+           data-search="اداة الجرد جرد مخزون مخزن اصناف تجميع ملف اكسل excel شيت ورقة عد مواقع">
+          <span class="cardTop">
+            <span class="ic" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8 12 4l8.5 4-8.5 4z"/><path d="M3.5 8v8L12 20l8.5-4V8"/><path d="M12 12v8"/></svg>
+            </span>
+            <span class="cat">مخزون</span>
+          </span>
+          <h2>أداة الجرد</h2>
+          <p>ارفع ملف المخزون وطلّع ورقة جرد مجموعة، كل موقع في قسم لوحده.</p>
+          <span class="open">فتح الأداة
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg>
+          </span>
+        </a>
+
+        <a class="card" href="capacity/" data-cat="stock"
+           data-search="شيت السعة اليومي سعة مخازن مخزن طن اطنان فاضي تقرير مخزون يومي تحميل ملف اكسل excel">
+          <span class="cardTop">
+            <span class="ic" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>
+            </span>
+            <span class="cat">مخزون</span>
+          </span>
+          <h2>شيت السعة اليومي</h2>
+          <p>ارفع تقرير المخزون، وتطلع شيت السعة بتاريخ النهارده جاهز للتنزيل.</p>
+          <span class="open">فتح الأداة
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg>
+          </span>
+        </a>
+
+      </div>
+      <p class="empty" id="empty" role="status" hidden>مفيش أداة بالاسم ده. جرّب كلمة تانية، أو اختار «جميع الأدوات».</p>
+    </div>
+  </section>
+
   <div class="wrap">
-    <h1>أدوات عربية بسيطة لشغلك ويومك</h1>
-    <p class="lede">أدوات سريعة تعمل على الموبايل، بدون تسجيل، وبياناتك بتفضل على جهازك.</p>
-
-    <a class="card" href="overtime/">
-      <h2>حاسبة الأوفر تايم والمرتب في مصر</h2>
-      <p>احسب أجر ساعاتك الإضافية نهاراً وليلاً ويوم الراحة على أساس قانون العمل رقم 14 لسنة 2025.</p>
-      <span class="go">افتح الحاسبة ←</span>
-    </a>
-
-    <a class="card" href="invoice/">
-      <h2>مولّد فاتورة عربي</h2>
-      <p>اكتب بنود الفاتورة، ويحسب الإجمالي والخصم والضريبة، ثم اطبعها أو احفظها PDF.</p>
-      <span class="go">افتح مولّد الفاتورة ←</span>
-    </a>
-
-    <a class="card" href="capacity/">
-      <h2>شيت سعة المخازن اليومي</h2>
-      <p>ارفع تقرير المخزون، وتطلع شيت السعة بتاريخ النهارده: أطنان كل مخزن، والفاضي، وجاهز للتنزيل. الملف بيفضل على جهازك.</p>
-      <span class="go">افتح شيت السعة ←</span>
-    </a>
-
-    <a class="card" href="stocktake/">
-      <h2>تجميع المخزون للجرد من ملف Excel</h2>
-      <p>ارفع ملف المخزون وطلّع ورقة جرد: الأصناف المتشابهة مجموعة مع بعض، كل موقع لوحده، والأصناف المتشابهة جنب بعض. الملف بيفضل على جهازك.</p>
-      <span class="go">افتح أداة الجرد ←</span>
-    </a>
+    <section class="about" id="about">
+      <h2>عن عدتي</h2>
+      <p>عدتي أدوات عربية بسيطة اتعملت عشان تخلّص حسابات الشغل اليومية من الموبايل. كل الحساب بيحصل جوه المتصفح، وملفاتك مش بتترفع على أي سيرفر، ومفيش تسجيل ولا اشتراك.</p>
+    </section>
   </div>
 </main>
+
 <footer class="site">
-  <div class="wrap">عدتي — أدوات مجانية، بدون تسجيل.</div>
+  <div class="wrap">
+    <span>عدتي — أدوات مجانية، بدون تسجيل.</span>
+    <a href="#tools">كل الأدوات</a>
+  </div>
 </footer>
+
+<script>
+(function(){
+  var input = document.getElementById('q');
+  var cards = Array.prototype.slice.call(document.querySelectorAll('#grid .card'));
+  var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
+  var empty = document.getElementById('empty');
+  var cat = 'all';
+
+  function norm(s){
+    return (s || '').toLowerCase()
+      .replace(/[\u064B-\u0652\u0640\u0670]/g, '')
+      .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
+      .replace(/\u0649/g, '\u064A')
+      .replace(/\u0629/g, '\u0647')
+      .replace(/[\u0624\u0626]/g, '\u0621')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  cards.forEach(function(c){
+    c._hay = norm(c.getAttribute('data-search') + ' ' + c.textContent);
+  });
+
+  function apply(){
+    var q = norm(input.value);
+    var shown = 0;
+    cards.forEach(function(c){
+      var okCat = (cat === 'all') || (c.getAttribute('data-cat') === cat);
+      var okQ = !q || c._hay.indexOf(q) !== -1;
+      var on = okCat && okQ;
+      c.hidden = !on;
+      if (on) shown++;
+    });
+    empty.hidden = shown > 0;
+  }
+
+  chips.forEach(function(chip){
+    chip.addEventListener('click', function(){
+      cat = chip.getAttribute('data-cat');
+      chips.forEach(function(c){ c.setAttribute('aria-pressed', String(c === chip)); });
+      apply();
+    });
+  });
+
+  input.addEventListener('input', apply);
+  input.addEventListener('search', apply);
+  apply();
+})();
+</script>
 </body>
 </html>
