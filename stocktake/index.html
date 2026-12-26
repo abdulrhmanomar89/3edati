@@ -123,7 +123,7 @@
       <p class="msg" id="msg"></p>
       <div id="fileInfo" class="hidden">
         <h3>الشيتات اللي هتتحسب</h3>
-        <p class="lede" style="font-size:14px;margin:0 0 8px">لو فيه شيت فيه نفس صفوف شيتات تانية (زي شيت «all»)، بنشيله تلقائيًا عشان ميتحسبش مرتين. تقدر ترجّعه من هنا.</p>
+        <p class="lede" style="font-size:14px;margin:0 0 8px">لو فيه شيت فيه نفس صفوف شيتات تانية (زي شيت «all»)، بنشيله من الحساب تلقائيًا. وحتى لو رجّعته، الصف المتكرر بيتحسب مرة واحدة.</p>
         <div class="sheets" id="sheets"></div>
         <h3>عمود كل حاجة</h3>
         <p class="lede" style="font-size:14.5px;margin:0 0 10px">بنحدد الأعمدة تلقائيًا من شكل ملف الجرد (erp品名، 存放地点، 托数، 净重). لو التصدير اتغيّر، غيّرها من القوايم.</p>
@@ -350,15 +350,40 @@ function build(){
       var pv=r[p], pn=String(pv==null?"":pv).trim();
       var wv=w!=null?String(r[w]==null?"":r[w]).trim():"";
       var wh=wv||sh.name; if(wv) usedCol++;
-      if(!pn){ S.unread.push({wh:wh,sheet:sh.name,row:i+1,why:"مفيش اسم منتج",sample:preview(r)}); continue }
+      if(!pn){ S.unread.push({wh:wh,sheet:sh.name,row:i+1,why:"مفيش اسم منتج",sample:preview(r),sig:r.map(function(c){return c==null?"":String(c).trim()}).join("\u0001")}); continue }
       var qty=null;
       if(q!=null){ qty=num(r[q]); if(qty!==null&&isNaN(qty)){ S.unread.push({wh:wh,sheet:sh.name,row:i+1,why:"الكمية مش رقم: "+String(r[q]).slice(0,16),sample:preview(r)}); qty=null } }
       var wgt=null;
       if(wt!=null){ wgt=num(r[wt]); if(wgt!==null&&isNaN(wgt)){ wgt=null; S.unread.push({wh:wh,sheet:sh.name,row:i+1,why:"الوزن مش رقم: "+String(r[wt]).slice(0,16),sample:preview(r)}) } }
       var cells=[]; for(var c=0;c<S.cols.length;c++){ cells.push(r[c]==null?"":r[c]) }
-      rows.push({wh:wh,sheet:sh.name,row:i+1,name:pn,norm:norm(pn)||pn.toLowerCase(),qty:qty,weight:wgt,cells:cells});
+      rows.push({wh:wh,sheet:sh.name,row:i+1,name:pn,norm:norm(pn)||pn.toLowerCase(),qty:qty,weight:wgt,cells:cells,
+        sig:cells.map(function(v){return v==null?"":String(v).trim()}).join("\u0001"),ord:rows.length});
     }
   });
+  // نفس الصف ممكن يكون في أكتر من شيت (زي شيت «all»): بنحسبه مرة واحدة
+  var sheetRows={}; S.sheets.forEach(function(sh){ sheetRows[sh.name]=sh.rows });
+  var bySig={}, dropped=0;
+  rows.forEach(function(r){ (bySig[r.sig]=bySig[r.sig]||[]).push(r) });
+  var keepRows=[];
+  Object.keys(bySig).forEach(function(k){
+    var list=bySig[k];
+    if(list.length===1){ keepRows.push(list[0]); return }
+    var per={};
+    list.forEach(function(r){ (per[r.sheet]=per[r.sheet]||[]).push(r) });
+    var best=null,bestN=-1,bestTot=Infinity;
+    Object.keys(per).forEach(function(sh){
+      var n=per[sh].length, tot=sheetRows[sh]==null?Infinity:sheetRows[sh];
+      if(n>bestN||(n===bestN&&tot<bestTot)){ best=sh; bestN=n; bestTot=tot }
+    });
+    per[best].forEach(function(r){ keepRows.push(r) });
+    dropped+=list.length-per[best].length;
+  });
+  keepRows.sort(function(a,b){ return a.ord-b.ord });
+  rows=keepRows;
+  S.dupDropped=dropped;
+  var us={}, uu=[];
+  S.unread.forEach(function(u){ var k=u.sig||(u.sheet+"|"+u.row); if(!us[k]){ us[k]=1; uu.push(u) } });
+  S.unread=uu;
   S.whBy=usedCol>0?"column":"sheet";
   var map={},order=[];
   rows.forEach(function(r){
@@ -441,9 +466,10 @@ function render(){
     +(S.map.weight!=null?(" · إجمالي "+wl+": "+fmt(wgt)):"")
     +(noq?(" · "+noq+" صف من غير كمية"):"");
   var note=$("srcNote"); note.style.display="block";
-  note.textContent=S.whBy==="column"
+  note.textContent=(S.whBy==="column"
     ? "التقسيم جاي من عمود «"+S.cols[S.map.warehouse].label+"» اللي اخترته، مش من اسم الشيت."
-    : "مفيش عمود موقع مستخدم، فكل شيت اتقسم على اسمه.";
+    : "مفيش عمود موقع مستخدم، فكل شيت اتقسم على اسمه.")
+    +(S.dupDropped?(" اتشال "+S.dupDropped+" صف مكرر كان في أكتر من شيت، فمتحسبش مرتين."):"");
   var u=$("unread");
   if(S.unread.length){
     var h='<h3>لم يتم قراءتها ('+S.unread.length+')</h3><ul>';
@@ -513,13 +539,19 @@ document.addEventListener("toggle",function(e){
 var CRCT=(function(){ var t=new Uint32Array(256),c,n,k; for(n=0;n<256;n++){ c=n; for(k=0;k<8;k++) c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1); t[n]=c>>>0 } return t })();
 function crc32(u8){ var c=0xFFFFFFFF; for(var i=0;i<u8.length;i++) c=CRCT[(c^u8[i])&0xFF]^(c>>>8); return (c^0xFFFFFFFF)>>>0 }
 function addPane(xml){
-  var m=/<sheetView\b[^>]*?(\/?)>/.exec(xml);
-  if(!m) return xml;
-  var raw=m[0],tag=raw;
-  if(!/rightToLeft=/.test(tag)) tag=tag.replace(/^<sheetView/,'<sheetView rightToLeft="1"');
   var pane='<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft"/>';
-  var rep=(/\/>$/.test(tag))?(tag.slice(0,-2)+">"+pane+"</sheetView>"):(tag+pane);
-  return xml.slice(0,m.index)+rep+xml.slice(m.index+raw.length);
+  var m=/<sheetView\b[^>]*?(\/?)>/.exec(xml);
+  if(m){
+    var raw=m[0],tag=raw;
+    var rep=(/\/>$/.test(tag))?(tag.slice(0,-2)+">"+pane+"</sheetView>"):(tag+pane);
+    return xml.slice(0,m.index)+rep+xml.slice(m.index+raw.length);
+  }
+  var block='<sheetViews><sheetView workbookViewId="0">'+pane+'</sheetView></sheetViews>';
+  var d=/<dimension[^>]*\/>/.exec(xml);
+  if(d) return xml.slice(0,d.index+d[0].length)+block+xml.slice(d.index+d[0].length);
+  var w=/<worksheet\b[^>]*>/.exec(xml);
+  if(w) return xml.slice(0,w.index+w[0].length)+block+xml.slice(w.index+w[0].length);
+  return xml;
 }
 function patchXlsx(buf){
   var u8=new Uint8Array(buf),dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength),i,ok=true;
@@ -591,7 +623,6 @@ function exportXlsx(){
   trow.push(S.unread.length); sum.push(trow);
   var sws=XLSX.utils.aoa_to_sheet(sum);
   sws["!cols"]=[{wch:28},{wch:13},{wch:11},{wch:14}].concat(S.map.weight!=null?[{wch:14}]:[]).concat([{wch:17}]);
-  sws["!views"]=[{RTL:true}];
   XLSX.utils.book_append_sheet(wb,sws,sheetName("ملخص المواقع",used));
   var head=S.cols.map(function(c){ return c.label });
   var widths=S.cols.map(function(c){ return {wch:Math.min(34,Math.max(10,String(c.label).length+6))} });
@@ -606,7 +637,7 @@ function exportXlsx(){
       });
     });
     var ws=XLSX.utils.aoa_to_sheet(aoa);
-    ws["!cols"]=widths; ws["!views"]=[{RTL:true}];
+    ws["!cols"]=widths;
     XLSX.utils.book_append_sheet(wb,ws,sheetName(wh,used));
   });
   var buf=XLSX.write(wb,{bookType:"xlsx",type:"array",compression:false});
