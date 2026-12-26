@@ -29,12 +29,12 @@
     'CLEOPATRA 1 WH': 'Cleopatra'
   };
   var WHERE = {
-    '201': 'سطر 201 (FP)',
-    '305': 'سطر 305 (FP)',
-    '307': '307A + 307B (٦٠٪ / ٤٠٪)',
-    'NEW WH': 'سطر NEW WH (المخزون)',
-    'Kadmar': 'سطر Kadmar (المخزون)',
-    'Cleopatra': 'سطر Cleopatra (المخزون)'
+    '201': '201 total (FP)',
+    '305': '305 Total (FP)',
+    '307': '307A + 307B · 60/40',
+    'NEW WH': 'NEW WH (current)',
+    'Kadmar': 'Kadmar (current)',
+    'Cleopatra': 'Cleopatra (current)'
   };
   var ORDER = ['CLEOPATRA 1 WH', 'KADMAR WH', 'NEW WAREHOUSE', '301/2 F.P. WAREHOUSE', '303 F.P. WAREHOUSE', '305 WAREHOUSE', '307 F.P. WAREHOUSE', '307B WAREHOUSE'];
   var LABEL = {
@@ -222,10 +222,10 @@
     var tb = $('breakdown').getElementsByTagName('tbody')[0];
     var h = '';
     res.breakdown.forEach(function (b) {
-      h += '<tr><td>' + b.label + '</td><td class="n">' + C.fmt(b.tons) + '</td><td>' + b.where + '</td></tr>';
+      h += '<tr><td>' + b.label + '</td><td class="n">' + C.fmt(b.tons) + '</td><td dir="ltr" class="wh">' + b.where + '</td></tr>';
     });
     res.unknown.forEach(function (u) {
-      h += '<tr><td><b>' + u.loc + '</b></td><td class="n">' + C.fmt(u.tons) + '</td><td>مش متحسب — مالوش سطر في الشيت</td></tr>';
+      h += '<tr><td dir="ltr" class="wh"><b>' + u.loc + '</b></td><td class="n">' + C.fmt(u.tons) + '</td><td>مش متحسب — مالوش سطر في الشيت</td></tr>';
     });
     tb.innerHTML = h;
     if (res.unknown.length) {
