@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مولّد الباركود Code 128 | عدتي</title>
+<meta name="description" content="حوّل أكواد المخزون والمنتجات لباركود Code 128 جاهز للطباعة على لاصق أو ورق عادي. يشتغل جوه المتصفح على الموبايل، وتنزّل الورقة صورة PNG.">
+<meta name="theme-color" content="#0b0a10">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%237c5cf6'/%3E%3Ctext x='50' y='70' font-size='56' text-anchor='middle' fill='%23ffffff' font-family='Arial'%3E%D8%B9%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#0b0a10; --surface:#15131d; --surface-2:#1a1824; --line:#282334; --line-2:#342d47;
+    --text:#f3f1f9; --muted:#a6a0b8; --accent:#7c5cf6; --accent-2:#a394ff;
+    --glow:rgba(124,92,246,.45); --bad:#ff8f8f; --bad-bg:#2a1518; --bad-line:#5d2b31;
+    --r-lg:18px; --r-md:14px; --r-sm:10px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;
+    line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:820px;margin:0 auto;padding:0 16px}
+  [hidden]{display:none !important}
+  :focus-visible{outline:2px solid var(--accent-2);outline-offset:2px;border-radius:8px}
+  a{color:var(--accent-2)}
+
+  header.site{position:sticky;top:0;z-index:20;background:rgba(11,10,16,.96);border-bottom:1px solid var(--line)}
+  header.site .wrap{display:flex;align-items:center;gap:10px;min-height:60px;flex-wrap:wrap}
+  .brand{display:inline-flex;align-items:center;gap:9px;text-decoration:none;color:var(--text)}
+  .mark{
+    width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:0 0 auto;
+    background:linear-gradient(160deg,#8b6bff,#5c3ce0);color:#fff;font-weight:800;font-size:18px;
+    box-shadow:0 6px 18px -8px var(--glow);
+  }
+  .brand .name{font-weight:800;font-size:20px}
+  .crumb{font-size:13px;color:var(--muted)}
+
+  main{padding:24px 0 40px}
+  h1{margin:0 0 8px;font-size:clamp(24px,5.6vw,32px);line-height:1.35;font-weight:800}
+  .lede{margin:0 0 14px;color:var(--muted);font-size:15.5px}
+  .priv{
+    margin:0 0 18px;padding:10px 12px;border-radius:12px;font-size:14px;
+    background:rgba(124,92,246,.09);border:1px solid #3a3060;color:#cfc7ea;
+  }
+  .card{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);
+    padding:16px;margin:0 0 16px;
+  }
+  .card h2{margin:0 0 10px;font-size:18px;font-weight:800}
+  .card h3{margin:14px 0 6px;font-size:15px;font-weight:800;color:#cfc7ea}
+  label.lbl{display:block;font-size:13.5px;font-weight:700;color:var(--muted);margin:0 2px 6px}
+
+  textarea{
+    width:100%;min-height:120px;resize:vertical;border-radius:var(--r-md);
+    background:var(--surface-2);border:1px solid var(--line-2);color:var(--text);
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace;
+    font-size:16px;line-height:1.9;padding:12px;letter-spacing:.5px;
+    -webkit-text-size-adjust:100%;
+  }
+  textarea::placeholder{color:#7d7691;font-family:system-ui,Tahoma,Arial,sans-serif;letter-spacing:0}
+  textarea:focus{outline:none;border-color:#6a52c9;box-shadow:0 0 0 3px rgba(124,92,246,.18)}
+  .hint{margin:8px 2px 0;font-size:13px;color:var(--muted);line-height:1.65}
+
+  .btn{
+    display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;
+    padding:0 16px;border-radius:14px;border:1px solid transparent;
+    font:inherit;font-size:16.5px;font-weight:800;cursor:pointer;
+    background:linear-gradient(180deg,#8b6bff,#6d4bf0);color:#fff;
+    box-shadow:0 10px 26px -14px var(--glow);
+    transition:transform .12s,filter .12s;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn.ghost{background:var(--surface-2);border-color:var(--line-2);color:#d9d3ec;box-shadow:none;font-size:15.5px;min-height:48px}
+  .btn.ghost:hover{border-color:#4b3d7a}
+  .btn.primary{margin-top:14px}
+  .btnrow{display:grid;gap:10px;margin-top:14px}
+  @media(min-width:560px){.btnrow{grid-template-columns:1fr 1fr}}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:360px){.grid2{grid-template-columns:1fr}}
+  .field{display:flex;flex-direction:column;gap:4px}
+  .field label{font-size:13.5px;font-weight:700;color:#cfc7ea}
+  .field .unit{font-weight:400;color:var(--muted);font-size:12px}
+  input[type=number]{
+    font:inherit;font-size:16px;min-height:48px;padding:8px 10px;border-radius:11px;
+    background:var(--surface-2);border:1px solid var(--line-2);color:var(--text);width:100%;
+    font-variant-numeric:tabular-nums;direction:ltr;text-align:center;
+  }
+  input[type=number]:focus{outline:none;border-color:#6a52c9;box-shadow:0 0 0 3px rgba(124,92,246,.18)}
+  .check{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:8px;font-size:14.5px;color:#cfc7ea}
+  .check input{width:22px;height:22px;accent-color:#7c5cf6}
+  .note{margin:10px 0 0;font-size:13px;color:var(--muted);line-height:1.7}
+  .note b{color:#d9d3ec}
+
+  /* تحذيرات */
+  .warns{margin:0;padding:0;list-style:none}
+  .warns li{
+    padding:9px 11px;border-radius:11px;margin:0 0 8px;font-size:14px;
+    background:var(--bad-bg);border:1px solid var(--bad-line);color:#ffc9c9;
+  }
+  .warns li:last-child{margin-bottom:0}
+  .warns .c{
+    display:inline-block;direction:ltr;font-family:ui-monospace,monospace;font-size:13px;
+    background:#3a1c20;border-radius:6px;padding:0 6px;margin-inline-start:6px;word-break:break-all;
+  }
+
+  /* معاينة الأكواد */
+  .items{display:grid;gap:12px}
+  .item{
+    background:#fff;border-radius:12px;padding:10px 12px 8px;
+  }
+  .item .bars{display:block;width:100%;height:88px}
+  .item .bars svg{display:block;width:100%;height:100%}
+  .item .txt{
+    margin-top:6px;text-align:center;direction:ltr;color:#111;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace;
+    font-weight:700;font-size:17px;line-height:1.35;letter-spacing:.6px;word-break:break-all;
+  }
+  .item.bad{background:var(--bad-bg);border:1px solid var(--bad-line);color:#ffc9c9;font-size:14px;padding:12px}
+  .item.bad .c{display:block;direction:ltr;font-family:ui-monospace,monospace;font-size:13px;margin-bottom:4px;word-break:break-all}
+  .count{margin:0 0 10px;font-size:13.5px;color:var(--muted)}
+
+  /* الورقة (معاينة + طباعة) */
+  #sheetwrap{margin:14px 0 0}
+  .shwrap{overflow:hidden;margin:0 auto 10px}
+  .sheet{
+    width:210mm;height:296.8mm;background:#fff;color:#000;
+    display:flex;flex-direction:column;transform-origin:top right;
+  }
+  .lbls{display:grid;justify-content:start;align-content:start}
+  .lbl{
+    display:flex;flex-direction:column;overflow:hidden;
+    padding:1mm 1.4mm;color:#000;
+  }
+  .lbl.guide{outline:.2mm dashed #c9c9c9;outline-offset:-.1mm}
+  .lbl .b{flex:1 1 auto;min-height:0;width:100%}
+  .lbl .b svg{display:block;width:100%;height:100%}
+  .lbl .t{
+    flex:0 0 auto;margin-top:.5mm;text-align:center;direction:ltr;color:#000;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace;
+    font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden;
+  }
+
+  .toast{
+    position:fixed;inset-inline:12px;bottom:16px;z-index:60;margin:0 auto;max-width:420px;
+    padding:12px 14px;border-radius:14px;font-size:14.5px;text-align:center;
+    background:#241f36;border:1px solid #4b3d7a;color:#e8e3f7;
+    box-shadow:0 18px 40px -18px #000;
+  }
+  footer.site{border-top:1px solid var(--line);padding:18px 0 34px;color:var(--muted);font-size:13.5px}
+  footer.site .wrap{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between}
+  footer.site a{color:var(--muted);text-decoration:none}
+  footer.site a:hover{color:var(--text)}
+
+  /* ---------- الطباعة ---------- */
+  @page{size:A4;margin:0}
+  @media print{
+    html,body{background:#fff !important;color:#000 !important}
+    header.site,main,footer.site,.toast{display:none !important}
+    #printRoot{display:block !important}
+    #printRoot .shwrap{overflow:visible;height:auto !important;margin:0;break-after:page;page-break-after:always}
+    #printRoot .shwrap:last-child{break-after:auto;page-break-after:auto}
+    #printRoot .sheet{transform:none !important;width:210mm;height:296.8mm;margin:0}
+    #printRoot .lbl.guide{outline:.2mm dashed #b9b9b9}
+  }
+  #printRoot{display:none}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="../" aria-label="عدتي — الصفحة الرئيسية">
+      <span class="mark" aria-hidden="true">ع</span>
+      <span class="name">عدتي</span>
+    </a>
+    <span class="crumb">مولّد الباركود</span>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <h1>مولّد الباركود Code 128</h1>
+    <p class="lede">اكتب أو الصق أكواد المخزون والمنتجات، وتطلع لك باركودات Code 128 جاهزة للطباعة على لاصق أو ورق عادي.</p>
+    <p class="priv"><strong>بياناتك على جهازك:</strong> التحويل كله بيحصل جوه المتصفح، ومفيش كود بيترفع على أي سيرفر.</p>
+
+    <section class="card">
+      <h2>الأكواد</h2>
+      <label class="lbl" for="codes">اكتب كود في كل سطر</label>
+      <textarea id="codes" dir="ltr" spellcheck="false" autocapitalize="characters" autocomplete="off" inputmode="text"
+        placeholder="اكتب الكود هنا… وبعدين اضغط «اعمل الباركود»"></textarea>
+      <p class="hint">سطر لكل كود. وينفع كمان تحطهم ورا بعض بفاصلة أو مسافة في سطر واحد. لو الكود نفسه فيه مسافة، اكتبه لوحده في سطر.</p>
+      <button class="btn primary" type="button" id="go">اعمل الباركود</button>
+    </section>
+
+    <section class="card" id="warnCard" hidden>
+      <h2>أكواد مش هتتطبع</h2>
+      <ul class="warns" id="warns"></ul>
+    </section>
+
+    <section class="card" id="previewCard" hidden>
+      <h2>المعاينة</h2>
+      <p class="count" id="count"></p>
+      <div class="items" id="items"></div>
+    </section>
+
+    <section class="card" id="printCard" hidden>
+      <h2>الطباعة والتنزيل</h2>
+      <div class="grid2">
+        <div class="field">
+          <label for="lw">عرض اللاصق <span class="unit">مم</span></label>
+          <input type="number" id="lw" value="45" min="10" max="200" step="1" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label for="lh">طول اللاصق <span class="unit">مم</span></label>
+          <input type="number" id="lh" value="25" min="8" max="150" step="1" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label for="cols">عدد الأعمدة في الورقة</label>
+          <input type="number" id="cols" value="4" min="1" max="12" step="1" inputmode="numeric">
+        </div>
+        <div class="field">
+          <label for="mg">هامش الورقة <span class="unit">مم</span></label>
+          <input type="number" id="mg" value="8" min="0" max="40" step="1" inputmode="decimal">
+        </div>
+      </div>
+      <label class="check"><input type="checkbox" id="guides"> خطوط مقص خفيفة (للورق العادي)</label>
+      <p class="note" id="layoutNote"></p>
+
+      <div class="btnrow">
+        <button class="btn" type="button" id="printBtn">اطبع الورقة</button>
+        <button class="btn ghost" type="button" id="pngSheet">نزّل الورقة صورة PNG</button>
+        <button class="btn ghost" type="button" id="pngEach">نزّل كل باركود لوحده PNG</button>
+      </div>
+      <p class="note">في الطباعة اختار مقاس <b>A4</b> وخلّي «الهوامش» على <b>بلا هوامش</b> أو <b>افتراضي</b>، لأن الهوامش متظبّطة جوه الصفحة. لو الطابعة بتقطع من الجناب، زوّد الهامش لـ10 مم.</p>
+
+      <h3>شكل الورقة</h3>
+      <div id="sheetwrap"></div>
+    </section>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <span>عدتي — أدوات مجانية، بدون تسجيل.</span>
+    <a href="../">كل الأدوات</a>
+  </div>
+</footer>
+
+<div id="printRoot" aria-hidden="true"></div>
+
+<script src="code128.js"></script>
+<script>
+(function(){
+  'use strict';
+
+  var $ = function(id){ return document.getElementById(id); };
+  var codesEl = $('codes'), goBtn = $('go');
+  var warnCard = $('warnCard'), warnsEl = $('warns');
+  var previewCard = $('previewCard'), itemsEl = $('items'), countEl = $('count');
+  var printCard = $('printCard'), sheetWrap = $('sheetwrap'), printRoot = $('printRoot');
+  var lwEl = $('lw'), lhEl = $('lh'), colsEl = $('cols'), mgEl = $('mg'), guidesEl = $('guides');
+  var layoutNote = $('layoutNote');
+
+  var state = { results: [], layout: null };
+
+  /* ---------- قراءة الأكواد ---------- */
+  function parseInput(raw){
+    var lines = String(raw).replace(/\r\n?/g, '\n').split('\n');
+    while (lines.length && lines[lines.length - 1].trim() === '') lines.pop();
+    var items = [], warns = [];
+    for (var i = 0; i < lines.length; i++){
+      var ln = i + 1;
+      var cleaned = lines[i].replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim();
+      if (!cleaned){
+        warns.push({ code: '', msg: 'السطر ' + ln + ' فاضي — مفيش كود فيه.' });
+        continue;
+      }
+      var chunks = cleaned.split(/[,،;؛\t]+/);
+      for (var j = 0; j < chunks.length; j++){
+        var ch = chunks[j].trim();
+        if (!ch){
+          warns.push({ code: '', msg: 'السطر ' + ln + ' فيه فاصل زيادة من غير كود.' });
+          continue;
+        }
+        var parts = ch.split(/\s+/);
+        for (var k = 0; k < parts.length; k++){
+          if (parts[k]) items.push({ code: parts[k], line: ln });
+        }
+      }
+    }
+    return { items: items, warns: warns };
+  }
+
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+    });
+  }
+
+  /* ---------- الرسم ---------- */
+  function render(){
+    var parsed = parseInput(codesEl.value);
+    var warns = parsed.warns.slice();
+    var results = [];
+
+    for (var i = 0; i < parsed.items.length; i++){
+      var it = parsed.items[i];
+      var res = Code128.encode(it.code);
+      if (res.ok){
+        results.push({ code: it.code, line: it.line, res: res });
+      } else {
+        warns.push({ code: it.code, msg: res.error, line: it.line });
+      }
+    }
+
+    state.results = results;
+
+    /* التحذيرات */
+    warnsEl.innerHTML = warns.map(function(w){
+      return '<li>' + (w.code ? '<span class="c">' + esc(w.code) + '</span>' : '') + esc(w.msg) + '</li>';
+    }).join('');
+    warnCard.hidden = warns.length === 0;
+
+    /* المعاينة */
+    if (results.length){
+      itemsEl.innerHTML = results.map(function(r){
+        return '<div class="item"><div class="bars">' + Code128.toSVG(r.res, { height: 60 }) + '</div>' +
+               '<div class="txt">' + esc(r.code) + '</div></div>';
+      }).join('');
+      countEl.textContent = results.length === 1 ? 'باركود واحد جاهز.' : (results.length + ' باركود جاهزين.');
+      previewCard.hidden = false;
+    } else {
+      itemsEl.innerHTML = '';
+      previewCard.hidden = true;
+    }
+
+    printCard.hidden = results.length === 0;
+    if (results.length) buildSheets();
+
+    if (!results.length && !warns.length){
+      toast('اكتب كود الأول.');
+    }
+  }
+
+  /* ---------- تخطيط الورقة ---------- */
+  function num(el, def, min, max){
+    var v = parseFloat(el.value);
+    if (!isFinite(v)) v = def;
+    return Math.min(max, Math.max(min, v));
+  }
+
+  function getLayout(){
+    var m = num(mgEl, 8, 0, 40);
+    var lw = num(lwEl, 45, 10, 200);
+    var lh = num(lhEl, 25, 8, 150);
+    var cols = Math.round(num(colsEl, 4, 1, 12));
+    var availW = 210 - 2 * m;
+    var availH = 296.8 - 2 * m;
+    var maxCols = Math.max(1, Math.floor(availW / lw));
+    var effCols = Math.min(cols, maxCols);
+    var rows = Math.max(1, Math.floor(availH / lh));
+    return {
+      m: m, lw: lw, lh: lh, cols: effCols, wantCols: cols,
+      rows: rows, perPage: effCols * rows, availW: availW, availH: availH,
+      clamped: effCols < cols, tiny: lw < 20 || lh < 12
+    };
+  }
+
+  function labelFontPt(lw, code){
+    var wmm = Math.max(4, lw - 3);
+    var pt = (wmm / Math.max(1, code.length * 0.62)) * 2.8346;
+    return Math.max(4.2, Math.min(9, pt));
+  }
+
+  function buildSheets(){
+    var L = getLayout();
+    state.layout = L;
+
+    var pages = [];
+    var list = state.results;
+    for (var p = 0; p < list.length; p += L.perPage) pages.push(list.slice(p, p + L.perPage));
+
+    var guideClass = guidesEl.checked ? ' guide' : '';
+    var html = pages.map(function(pageItems){
+      var labels = pageItems.map(function(r){
+        var fs = labelFontPt(L.lw, r.code);
+        return '<div class="lbl' + guideClass + '" style="width:' + L.lw + 'mm;height:' + L.lh + 'mm">' +
+          '<div class="b">' + Code128.toSVG(r.res, { height: 60 }) + '</div>' +
+          '<div class="t" style="font-size:' + fs.toFixed(2) + 'pt">' + esc(r.code) + '</div>' +
+          '</div>';
+      }).join('');
+      return '<div class="shwrap"><div class="sheet" style="padding:' + L.m + 'mm">' +
+        '<div class="lbls" style="grid-template-columns:repeat(' + L.cols + ',' + L.lw + 'mm);grid-auto-rows:' + L.lh + 'mm">' +
+        labels + '</div></div></div>';
+    }).join('');
+
+    sheetWrap.innerHTML = html;
+    printRoot.innerHTML = html;
+    fitSheets();
+
+    var bits = [];
+    bits.push('الصفحة فيها ' + L.perPage + ' لاصق (' + L.cols + ' أعمدة × ' + L.rows + ' صفوف).');
+    bits.push(pages.length === 1 ? 'كله في صفحة واحدة.' : ('المجموع ' + pages.length + ' صفحات A4.'));
+    if (L.clamped) bits.push('عدد الأعمدة اللي طلبته مش داخل في عرض الورقة، فاتحسب ' + L.cols + ' أعمدة بس.');
+    if (L.tiny) bits.push('المقاس ده صغير؛ لو الباركود طلع مش واضح كبّر عرض اللاصق.');
+    layoutNote.textContent = bits.join(' ');
+  }
+
+  function fitSheets(){
+    var wraps = sheetWrap.querySelectorAll('.shwrap');
+    var avail = sheetWrap.clientWidth;
+    var sheetPx = 210 * 96 / 25.4;
+    var scale = Math.min(1, Math.max(0.2, (avail - 2) / sheetPx));
+    for (var i = 0; i < wraps.length; i++){
+      var sh = wraps[i].querySelector('.sheet');
+      sh.style.transform = 'scale(' + scale + ')';
+      wraps[i].style.height = (296.8 * 96 / 25.4 * scale) + 'px';
+      wraps[i].style.width = (sheetPx * scale) + 'px';
+      wraps[i].style.margin = '0 auto 10px';
+    }
+  }
+
+  /* ---------- تنزيل PNG ---------- */
+  function download(blob, name){
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); }, 4000);
+  }
+
+  function drawBars(ctx, res, x, y, w, h){
+    var total = res.widthModules;
+    var mod = w / total;
+    ctx.fillStyle = '#000';
+    var pos = 0, run = 0, m = res.modules;
+    for (var i = 0; i <= m.length; i++){
+      if (i < m.length && m[i] === '1'){ run++; continue; }
+      if (run > 0){
+        var x0 = x + (Code128.QUIET + pos) * mod;
+        var x1 = x + (Code128.QUIET + pos + run) * mod;
+        ctx.fillRect(Math.round(x0), Math.round(y), Math.max(1, Math.round(x1) - Math.round(x0)), Math.round(h));
+        pos += run; run = 0;
+      }
+      if (i < m.length) pos += 1;
+    }
+  }
+
+  function fitFont(ctx, text, maxW, startPx, minPx){
+    var size = startPx;
+    while (size > minPx){
+      ctx.font = '700 ' + size + 'px ui-monospace,Menlo,Consolas,monospace';
+      if (ctx.measureText(text).width <= maxW) break;
+      size -= 1;
+    }
+    return size;
+  }
+
+  function sheetPNG(){
+    if (!state.results.length) return;
+    var L = state.layout || getLayout();
+    var DPI = 300, PX = DPI / 25.4;
+    var pageW = Math.round(210 * PX), pageH = Math.round(297 * PX);
+    var list = state.results, pages = [];
+    for (var p = 0; p < list.length; p += L.perPage) pages.push(list.slice(p, p + L.perPage));
+
+    pages.forEach(function(pageItems, idx){
+      var cv = document.createElement('canvas');
+      cv.width = pageW; cv.height = pageH;
+      var ctx = cv.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, pageW, pageH);
+      ctx.fillStyle = '#000';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+
+      var mPx = L.m * PX, lwPx = L.lw * PX, lhPx = L.lh * PX;
+      pageItems.forEach(function(r, i){
+        var col = i % L.cols, row = Math.floor(i / L.cols);
+        var x = pageW - mPx - (col + 1) * lwPx;   /* من اليمين للشمال */
+        var y = mPx + row * lhPx;
+        var padX = 1.4 * PX, padY = 1 * PX;
+        var fs = labelFontPt(L.lw, r.code) * PX / 2.8346;
+        var textH = fs * 1.35;
+        var boxX = x + padX, boxW = lwPx - 2 * padX;
+        var barY = y + padY, barH = lhPx - 2 * padY - textH;
+        if (barH > 4) drawBars(ctx, r.res, boxX, barY, boxW, barH);
+        ctx.fillStyle = '#000';
+        ctx.font = '700 ' + fs.toFixed(1) + 'px ui-monospace,Menlo,Consolas,monospace';
+        ctx.fillText(r.code, x + lwPx / 2, y + lhPx - padY - fs * 0.25);
+        if (guidesEl.checked){
+          ctx.strokeStyle = '#ddd'; ctx.lineWidth = 1;
+          ctx.strokeRect(Math.round(x) + .5, Math.round(y) + .5, Math.round(lwPx), Math.round(lhPx));
+        }
+      });
+
+      cv.toBlob(function(blob){
+        download(blob, pages.length === 1 ? 'barcodes.png' : ('barcodes-' + (idx + 1) + '.png'));
+      }, 'image/png');
+    });
+    toast(pages.length === 1 ? 'بنزّل صورة الورقة…' : ('بنزّل ' + pages.length + ' صور، واحدة لكل صفحة…'));
+  }
+
+  function eachPNG(){
+    if (!state.results.length) return;
+    var used = {};
+    var i = 0;
+    function next(){
+      if (i >= state.results.length){
+        toast('خلصنا. لو المتصفح سأل عن تنزيل أكتر من ملف، اختار «السماح».');
+        return;
+      }
+      var r = state.results[i++];
+      var total = r.res.widthModules;
+      var scale = Math.max(2, Math.ceil(900 / total));
+      var barH = 260, textH = 76, padY = 26;
+      var w = total * scale, h = barH + textH + padY;
+      var cv = document.createElement('canvas');
+      cv.width = w; cv.height = h;
+      var ctx = cv.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+      drawBars(ctx, r.res, 0, padY, w, barH);
+      ctx.fillStyle = '#000'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      var fs = fitFont(ctx, r.code, w - 24, 52, 18);
+      ctx.font = '700 ' + fs + 'px ui-monospace,Menlo,Consolas,monospace';
+      ctx.fillText(r.code, w / 2, padY + barH + textH / 2 + 2);
+
+      var name = r.code.replace(/[^A-Za-z0-9._-]/g, '_').replace(/^\.+/, '_') || 'barcode';
+      if (used[name]) { used[name]++; name = name + '-' + used[name]; } else { used[name] = 1; }
+
+      cv.toBlob(function(blob){
+        download(blob, name + '.png');
+        setTimeout(next, 350);
+      }, 'image/png');
+    }
+    next();
+  }
+
+  /* ---------- رسالة قصيرة ---------- */
+  var toastEl = null, toastTimer = null;
+  function toast(msg){
+    if (!toastEl){
+      toastEl = document.createElement('div');
+      toastEl.className = 'toast';
+      toastEl.setAttribute('role', 'status');
+      document.body.appendChild(toastEl);
+    }
+    toastEl.textContent = msg;
+    toastEl.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.hidden = true; }, 4200);
+  }
+
+  /* ---------- ربط الأحداث ---------- */
+  goBtn.addEventListener('click', render);
+  codesEl.addEventListener('keydown', function(e){
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter'){ render(); }
+  });
+  [lwEl, lhEl, colsEl, mgEl].forEach(function(el){
+    el.addEventListener('input', function(){ if (state.results.length) buildSheets(); });
+    el.addEventListener('change', function(){ if (state.results.length) buildSheets(); });
+  });
+  guidesEl.addEventListener('change', function(){ if (state.results.length) buildSheets(); });
+  $('printBtn').addEventListener('click', function(){
+    if (!state.results.length) return;
+    window.print();
+  });
+  $('pngSheet').addEventListener('click', sheetPNG);
+  $('pngEach').addEventListener('click', eachPNG);
+  window.addEventListener('resize', function(){ if (state.results.length) fitSheets(); });
+
+  /* أول تحميل: نبني الورقة من غير ما نكتب حاجة */
+  layoutNote.textContent = '';
+  fitSheets();
+})();
+</script>
+</body>
+</html>
