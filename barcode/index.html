@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>مولّد الباركود Code 128 | عدتي</title>
-<meta name="description" content="حوّل أكواد المخزون والمنتجات لباركود Code 128 جاهز للطباعة على لاصق أو ورق عادي. يشتغل جوه المتصفح على الموبايل، وتنزّل الورقة صورة PNG.">
+<meta name="description" content="حوّل أكواد المخزون لباركود Code 128: الصق الأكواد أو ارفع ملف إكسل واختار العمود، واطبع على لاصق أو ورق عادي. يشتغل جوه المتصفح على الموبايل، وتنزّل الورقة صورة PNG.">
 <meta name="theme-color" content="#0b0a10">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%237c5cf6'/%3E%3Ctext x='50' y='70' font-size='56' text-anchor='middle' fill='%23ffffff' font-family='Arial'%3E%D8%B9%3C/text%3E%3C/svg%3E">
 <style>
@@ -94,6 +94,30 @@
   .note{margin:10px 0 0;font-size:13px;color:var(--muted);line-height:1.7}
   .note b{color:#d9d3ec}
 
+  /* أوضاع الإدخال */
+  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 16px;padding:5px;background:var(--surface);border:1px solid var(--line);border-radius:16px}
+  .tab{min-height:46px;border-radius:12px;border:1px solid transparent;background:transparent;color:var(--muted);font:inherit;font-size:15px;font-weight:800;cursor:pointer}
+  .tab[aria-pressed="true"]{background:linear-gradient(180deg,#8b6bff,#6d4bf0);color:#fff;box-shadow:0 8px 20px -12px var(--glow)}
+  .drop{border:2px dashed var(--line-2);border-radius:14px;background:var(--surface-2);padding:16px 14px;text-align:center}
+  .drop.on{border-color:#6a52c9;background:#1d1a29}
+  .drop .big{font-weight:800;font-size:16px;margin:0 0 4px}
+  .drop .sm{font-size:13px;color:var(--muted);margin:0 0 12px;line-height:1.6}
+  .fileline{display:flex;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;background:var(--surface-2);border:1px solid var(--line-2);border-radius:11px;padding:9px 12px;font-size:13.5px;margin:12px 0 0;color:#cfc7ea}
+  .fileline b{font-weight:800;color:#fff;word-break:break-all}
+  select{font:inherit;font-size:15.5px;min-height:48px;padding:8px 10px;border-radius:11px;background:var(--surface-2);border:1px solid var(--line-2);color:var(--text);width:100%}
+  select:focus{outline:none;border-color:#6a52c9;box-shadow:0 0 0 3px rgba(124,92,246,.18)}
+  .colprev{margin:8px 2px 0;font-size:13px;color:var(--muted);line-height:2}
+  .colprev b{color:#e7e2f7;font-family:ui-monospace,monospace;direction:ltr;display:inline-block;background:#221e2e;border-radius:6px;padding:0 6px;margin:0 3px}
+  .msg{padding:10px 12px;border-radius:11px;background:var(--bad-bg);border:1px solid var(--bad-line);color:#ffc9c9;font-size:14px;margin:12px 0 0}
+  .ftable{max-height:66vh;overflow-y:auto;overscroll-behavior:contain;display:grid;gap:10px;padding-inline-end:2px}
+  .frow{background:#fff;border-radius:12px;padding:8px 10px 6px}
+  .frow .fh{display:flex;align-items:baseline;gap:8px;direction:ltr;justify-content:flex-start}
+  .frow .rn{flex:0 0 auto;min-width:24px;height:22px;padding:0 5px;border-radius:6px;background:#ececec;color:#555;font-size:11.5px;font-weight:700;display:inline-grid;place-items:center;font-variant-numeric:tabular-nums}
+  .frow .fc{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;font-size:15px;color:#111;word-break:break-all;letter-spacing:.4px}
+  .frow .fb{height:62px;margin-top:4px}
+  .frow .fb svg{display:block;width:100%;height:100%}
+  .tnote{margin:10px 0 0;font-size:12.5px;color:var(--muted)}
+
   /* تحذيرات */
   .warns{margin:0;padding:0;list-style:none}
   .warns li{
@@ -136,6 +160,9 @@
   }
   .lbl.guide{outline:.2mm dashed #c9c9c9;outline-offset:-.1mm}
   .lbl .b{flex:1 1 auto;min-height:0;width:100%}
+  .lbl.side{flex-direction:row;align-items:center;gap:1mm}
+  .lbl.side .b{flex:1 1 auto;width:auto;height:100%}
+  .lbl.side .t{margin:0;padding-inline-start:.6mm}
   .lbl .b svg{display:block;width:100%;height:100%}
   .lbl .t{
     flex:0 0 auto;margin-top:.5mm;text-align:center;direction:ltr;color:#000;
@@ -183,16 +210,45 @@
 <main>
   <div class="wrap">
     <h1>مولّد الباركود Code 128</h1>
-    <p class="lede">اكتب أو الصق أكواد المخزون والمنتجات، وتطلع لك باركودات Code 128 جاهزة للطباعة على لاصق أو ورق عادي.</p>
+    <p class="lede">اكتب أو الصق أكواد المخزون، أو ارفع ملف إكسل وتختار العمود اللي فيه الأكواد، وتطلع لك باركودات Code 128 جاهزة للطباعة على لاصق أو ورق عادي.</p>
     <p class="priv"><strong>بياناتك على جهازك:</strong> التحويل كله بيحصل جوه المتصفح، ومفيش كود بيترفع على أي سيرفر.</p>
 
-    <section class="card">
+    <div class="tabs" role="group" aria-label="طريقة الإدخال">
+      <button type="button" class="tab" id="tabPaste" aria-pressed="true">لصق الأكواد</button>
+      <button type="button" class="tab" id="tabFile" aria-pressed="false">رفع ملف</button>
+    </div>
+
+    <section class="card" id="pasteCard">
       <h2>الأكواد</h2>
       <label class="lbl" for="codes">اكتب كود في كل سطر</label>
       <textarea id="codes" dir="ltr" spellcheck="false" autocapitalize="characters" autocomplete="off" inputmode="text"
         placeholder="اكتب الكود هنا… وبعدين اضغط «اعمل الباركود»"></textarea>
       <p class="hint">سطر لكل كود. وينفع كمان تحطهم ورا بعض بفاصلة أو مسافة في سطر واحد. لو الكود نفسه فيه مسافة، اكتبه لوحده في سطر.</p>
       <button class="btn primary" type="button" id="go">اعمل الباركود</button>
+    </section>
+
+    <section class="card" id="fileCard" hidden>
+      <h2>ارفع ملف إكسل</h2>
+      <div class="drop" id="drop">
+        <p class="big">اختار ملف فيه الأكواد</p>
+        <p class="sm">.xlsx أو .xls أو .csv — الملف بيتقرا جوه تليفونك ومش بيترفع على أي سيرفر</p>
+        <button class="btn" type="button" id="pickFile">اختار الملف</button>
+        <input type="file" id="fileInput" accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" hidden>
+      </div>
+      <p class="msg" id="fileMsg" hidden></p>
+      <div id="fileSetup" hidden>
+        <div class="fileline" id="fileInfo"></div>
+        <div class="field" id="sheetField" style="margin-top:12px" hidden>
+          <label for="sheetSel">الشيت</label>
+          <select id="sheetSel"></select>
+        </div>
+        <div class="field" style="margin-top:12px">
+          <label for="colSel">العمود اللي فيه الأكواد</label>
+          <select id="colSel"></select>
+        </div>
+        <p class="colprev" id="colPrev"></p>
+        <button class="btn primary" type="button" id="convertBtn">حوّل الأكواد</button>
+      </div>
     </section>
 
     <section class="card" id="warnCard" hidden>
@@ -225,6 +281,13 @@
           <label for="mg">هامش الورقة <span class="unit">مم</span></label>
           <input type="number" id="mg" value="8" min="0" max="40" step="1" inputmode="decimal">
         </div>
+      </div>
+      <div class="field" style="margin-top:12px">
+        <label for="lblStyle">مكان الرقم في اللاصق</label>
+        <select id="lblStyle">
+          <option value="under">تحت الباركود</option>
+          <option value="side">جانب الباركود</option>
+        </select>
       </div>
       <label class="check"><input type="checkbox" id="guides"> خطوط مقص خفيفة (للورق العادي)</label>
       <p class="note" id="layoutNote"></p>
@@ -264,7 +327,18 @@
   var lwEl = $('lw'), lhEl = $('lh'), colsEl = $('cols'), mgEl = $('mg'), guidesEl = $('guides');
   var layoutNote = $('layoutNote');
 
-  var state = { results: [], layout: null };
+  var state = { results: [], layout: null, mode: 'paste' };
+
+  /* ---------- أوضاع الإدخال ---------- */
+  var tabPaste = $('tabPaste'), tabFile = $('tabFile');
+  var pasteCard = $('pasteCard'), fileCard = $('fileCard');
+  var drop = $('drop'), fileInput = $('fileInput'), pickFile = $('pickFile');
+  var fileMsg = $('fileMsg'), fileSetup = $('fileSetup'), fileInfo = $('fileInfo');
+  var sheetField = $('sheetField'), sheetSel = $('sheetSel');
+  var colSel = $('colSel'), colPrev = $('colPrev'), convertBtn = $('convertBtn');
+  var lblStyleEl = $('lblStyle');
+
+  var fileState = { rows: [], header: false, col: 0, name: '', wb: null, sheetIndex: 0 };
 
   /* ---------- قراءة الأكواد ---------- */
   function parseInput(raw){
@@ -315,22 +389,38 @@
         warns.push({ code: it.code, msg: res.error, line: it.line });
       }
     }
+    finish(results, warns);
+    if (!results.length && !warns.length) toast('اكتب كود الأول.');
+  }
 
+  function finish(results, warns){
     state.results = results;
 
-    /* التحذيرات */
     warnsEl.innerHTML = warns.map(function(w){
       return '<li>' + (w.code ? '<span class="c">' + esc(w.code) + '</span>' : '') + esc(w.msg) + '</li>';
     }).join('');
     warnCard.hidden = warns.length === 0;
 
-    /* المعاينة */
     if (results.length){
-      itemsEl.innerHTML = results.map(function(r){
-        return '<div class="item"><div class="bars">' + Code128.toSVG(r.res, { height: 60 }) + '</div>' +
-               '<div class="txt">' + esc(r.code) + '</div></div>';
-      }).join('');
-      countEl.textContent = results.length === 1 ? 'باركود واحد جاهز.' : (results.length + ' باركود جاهزين.');
+      if (state.mode === 'file'){
+        var CAP = 300;
+        var shown = results.slice(0, CAP);
+        itemsEl.className = 'ftable';
+        itemsEl.innerHTML = shown.map(function(r){
+          return '<div class="frow"><div class="fh"><span class="rn">' + r.row + '</span>' +
+                 '<span class="fc">' + esc(r.code) + '</span></div>' +
+                 '<div class="fb">' + Code128.toSVG(r.res, { height: 60 }) + '</div></div>';
+        }).join('');
+        countEl.textContent = results.length === 1 ? 'باركود واحد جاهز.' : (results.length + ' باركود جاهزين.');
+        if (results.length > CAP) countEl.textContent += ' الجدول بيوري أول ' + CAP + '، والباقي داخل في الطباعة والتنزيل.';
+      } else {
+        itemsEl.className = 'items';
+        itemsEl.innerHTML = results.map(function(r){
+          return '<div class="item"><div class="bars">' + Code128.toSVG(r.res, { height: 60 }) + '</div>' +
+                 '<div class="txt">' + esc(r.code) + '</div></div>';
+        }).join('');
+        countEl.textContent = results.length === 1 ? 'باركود واحد جاهز.' : (results.length + ' باركود جاهزين.');
+      }
       previewCard.hidden = false;
     } else {
       itemsEl.innerHTML = '';
@@ -339,10 +429,183 @@
 
     printCard.hidden = results.length === 0;
     if (results.length) buildSheets();
+  }
 
-    if (!results.length && !warns.length){
-      toast('اكتب كود الأول.');
+  /* ---------- رفع الملف ---------- */
+  function showFileError(msg){ fileMsg.textContent = msg; fileMsg.hidden = false; }
+
+  function ensureXLSX(cb){
+    if (window.XLSX) return cb();
+    var s = document.createElement('script');
+    s.src = 'xlsx.full.min.js';
+    s.onload = function(){ cb(); };
+    s.onerror = function(){ showFileError('مكتبة الإكسل مش اتحمّلت (يمكن النت قطع). جرّب تاني، أو حوّل الملف CSV.'); };
+    document.head.appendChild(s);
+  }
+
+  function parseCSV(text){
+    text = String(text).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+    var head = text.split('\n')[0] || '';
+    var cands = [',', ';', '\t'];
+    var delim = ',', bestN = -1;
+    for (var d = 0; d < cands.length; d++){
+      var n = head.split(cands[d]).length;
+      if (n > bestN){ bestN = n; delim = cands[d]; }
     }
+    var rows = [], row = [], cur = '', q = false;
+    for (var i = 0; i < text.length; i++){
+      var ch = text[i];
+      if (q){
+        if (ch === '"'){ if (text[i + 1] === '"'){ cur += '"'; i++; } else { q = false; } }
+        else cur += ch;
+      } else if (ch === '"'){ q = true; }
+      else if (ch === delim){ row.push(cur); cur = ''; }
+      else if (ch === '\n'){ row.push(cur); rows.push(row); row = []; cur = ''; }
+      else cur += ch;
+    }
+    row.push(cur); rows.push(row);
+    return rows;
+  }
+
+  function colLetter(i){
+    var s = '';
+    i = i + 1;
+    while (i > 0){
+      var r = (i - 1) % 26;
+      s = String.fromCharCode(65 + r) + s;
+      i = Math.floor((i - 1) / 26);
+    }
+    return s;
+  }
+
+  function loadRows(rawRows){
+    var rows = (rawRows || []).map(function(cells, i){
+      return { cells: (cells || []).map(function(c){ return c === null || c === undefined ? '' : String(c); }), n: i + 1 };
+    }).filter(function(o){
+      return o.cells.some(function(c){ return c.trim() !== ''; });
+    });
+    if (!rows.length){ showFileError('الملف فاضي — مفيش صفوف فيه.'); return; }
+
+    var width = 0;
+    rows.forEach(function(o){ width = Math.max(width, o.cells.length); });
+    width = Math.min(width, 60);
+
+    fileState.rows = rows;
+    fileState.header = detectHeader(rows[0].cells) && rows.length > 1;
+
+    fileInfo.innerHTML = '<span><b>' + esc(fileState.name) + '</b></span>' +
+      '<span>' + (rows.length - (fileState.header ? 1 : 0)) + ' صف · ' + width + ' عمود' + (fileState.header ? ' · فيه صف عناوين' : '') + '</span>';
+
+    var opts = '';
+    for (var c = 0; c < width; c++){
+      var title = fileState.header ? String(rows[0].cells[c] || '').trim() : '';
+      opts += '<option value="' + c + '">' + (title ? esc(title) + ' — عمود ' : 'عمود ') + colLetter(c) + '</option>';
+    }
+    colSel.innerHTML = opts;
+
+    var best = guessColumn(rows, width, fileState.header ? 1 : 0);
+    colSel.value = String(best);
+    fileState.col = best;
+    fileSetup.hidden = false;
+    fileMsg.hidden = true;
+    updateColPreview();
+  }
+
+  function detectHeader(first){
+    var vals = (first || []).map(function(c){ return String(c).trim(); }).filter(function(c){ return c !== ''; });
+    if (!vals.length) return false;
+    for (var i = 0; i < vals.length; i++){
+      if (/[0-9]/.test(vals[i])) return false;
+    }
+    return true;
+  }
+
+  function codeScore(v, header){
+    var t = String(v == null ? '' : v).trim();
+    if (!t) return 0;
+    if (!Code128.encode(t).ok) return 0;
+    var s = 0;
+    if (header && /كود|باركود|رمز|code|barcode|sku|serial|part|item/i.test(header)) s += 10;
+    if (/^[0-9]+$/.test(t)){ if (t.length >= 6) s += 3; }
+    else if (/^[A-Za-z0-9][A-Za-z0-9 ._\-\/()#]*$/.test(t)) s += 2;
+    if (/[0-9]/.test(t) && /[A-Za-z]/.test(t)) s += 2;
+    if (t.length >= 6) s += 1;
+    return s;
+  }
+
+  function guessColumn(rows, width, start){
+    var best = -1, bestScore = 0, firstFilled = -1;
+    for (var c = 0; c < width; c++){
+      var header = start ? String(rows[0].cells[c] || '') : '';
+      var score = header && /كود|باركود|رمز|code|barcode|sku|serial|part|item/i.test(header) ? 10 : 0;
+      var seen = 0;
+      for (var i = start; i < rows.length && seen < 60; i++){
+        var v = String(rows[i].cells[c] || '').trim();
+        if (!v) continue;
+        seen++;
+        if (firstFilled < 0) firstFilled = c;
+        score += codeScore(v, '');
+      }
+      if (score > bestScore){ bestScore = score; best = c; }
+    }
+    if (best < 0) best = firstFilled >= 0 ? firstFilled : 0;
+    return best;
+  }
+
+  function updateColPreview(){
+    var col = parseInt(colSel.value, 10) || 0;
+    fileState.col = col;
+    var vals = [], total = 0;
+    for (var i = fileState.header ? 1 : 0; i < fileState.rows.length; i++){
+      var v = String(fileState.rows[i].cells[col] || '').trim();
+      if (!v) continue;
+      total++;
+      if (vals.length < 3) vals.push(v);
+    }
+    if (!total){
+      colPrev.textContent = 'العمود ده فاضي. اختار عمود تاني.';
+      return;
+    }
+    colPrev.innerHTML = 'أول ' + vals.length + ' قيم في العمود: ' + vals.map(function(v){
+      return '<b>' + esc(v) + '</b>';
+    }).join(' ') + ' <span style="color:#8f89a3">(' + total + ' قيمة في العمود)</span>';
+  }
+
+  function convertFile(){
+    var rows = fileState.rows, start = fileState.header ? 1 : 0, col = fileState.col;
+    var results = [], warns = [];
+    for (var i = start; i < rows.length; i++){
+      var v = String(rows[i].cells[col] || '').replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim();
+      var n = rows[i].n;
+      if (!v){ warns.push({ code: '', msg: 'الصف ' + n + ' فاضي في العمود ده.' }); continue; }
+      var res = Code128.encode(v);
+      if (res.ok) results.push({ code: v, row: n, res: res });
+      else warns.push({ code: v, msg: 'الصف ' + n + ': ' + res.error });
+    }
+    finish(results, warns);
+    if (!results.length && !warns.length) toast('العمود ده مفيش فيه أكواد.');
+    else toast(results.length ? ('جاهز: ' + results.length + ' باركود.') : 'مفيش كود اتظبط.');
+  }
+
+  var modePrefs = {
+    paste: { style: 'under', lw: '45', cols: '4' },
+    file: { style: 'side', lw: '75', cols: '2' }
+  };
+
+  function setMode(m){
+    if (m === state.mode) return;
+    /* نحفظ ظبط المستخدم للوضع اللي بنسيبه */
+    modePrefs[state.mode] = { style: lblStyleEl.value, lw: lwEl.value, cols: colsEl.value };
+    state.mode = m;
+    tabPaste.setAttribute('aria-pressed', String(m === 'paste'));
+    tabFile.setAttribute('aria-pressed', String(m === 'file'));
+    pasteCard.hidden = m !== 'paste';
+    fileCard.hidden = m !== 'file';
+    var pr = modePrefs[m];
+    lblStyleEl.value = pr.style;
+    lwEl.value = pr.lw;
+    colsEl.value = pr.cols;
+    if (state.results.length) buildSheets();
   }
 
   /* ---------- تخطيط الورقة ---------- */
@@ -383,13 +646,18 @@
     var list = state.results;
     for (var p = 0; p < list.length; p += L.perPage) pages.push(list.slice(p, p + L.perPage));
 
-    var guideClass = guidesEl.checked ? ' guide' : '';
+    var side = lblStyleEl.value === 'side';
+    var maxLen = 0;
+    list.forEach(function(r){ maxLen = Math.max(maxLen, r.code.length); });
+    var textMM = side ? Math.min(L.lw * 0.45, Math.max(12, maxLen * 1.35)) : 0;
+    var guideClass = (side ? ' side' : '') + (guidesEl.checked ? ' guide' : '');
     var html = pages.map(function(pageItems){
       var labels = pageItems.map(function(r){
-        var fs = labelFontPt(L.lw, r.code);
+        var fs = labelFontPt(side ? textMM + 2 : L.lw, r.code);
+        var tStyle = 'font-size:' + fs.toFixed(2) + 'pt' + (side ? ';flex:0 0 ' + textMM.toFixed(1) + 'mm' : '');
         return '<div class="lbl' + guideClass + '" style="width:' + L.lw + 'mm;height:' + L.lh + 'mm">' +
           '<div class="b">' + Code128.toSVG(r.res, { height: 60 }) + '</div>' +
-          '<div class="t" style="font-size:' + fs.toFixed(2) + 'pt">' + esc(r.code) + '</div>' +
+          '<div class="t" style="' + tStyle + '">' + esc(r.code) + '</div>' +
           '</div>';
       }).join('');
       return '<div class="shwrap"><div class="sheet" style="padding:' + L.m + 'mm">' +
@@ -404,15 +672,22 @@
     /* أضيق وحدة (X-dimension) — تحت 0.19 مم الماسحات الضعيفة بتبدأ تفشل */
     var maxModules = 0;
     for (var z = 0; z < list.length; z++) maxModules = Math.max(maxModules, list[z].res.widthModules);
-    var xdim = maxModules ? (L.lw - 2.8) / maxModules : 0;
+    var barMM = L.lw - 2.8 - textMM;
+    var xdim = maxModules ? barMM / maxModules : 0;
 
     var bits = [];
     bits.push('الصفحة فيها ' + L.perPage + ' لاصق (' + L.cols + ' أعمدة × ' + L.rows + ' صفوف).');
     bits.push(pages.length === 1 ? 'كله في صفحة واحدة.' : ('المجموع ' + pages.length + ' صفحات A4.'));
     if (L.clamped) bits.push('عدد الأعمدة اللي طلبته مش داخل في عرض الورقة، فاتحسب ' + L.cols + ' أعمدة بس.');
     if (L.tiny) bits.push('المقاس ده صغير؛ لو الباركود طلع مش واضح كبّر عرض اللاصق.');
-    if (xdim && xdim < 0.19) bits.push('عرض الوحدة الواحدة ' + xdim.toFixed(2) + ' مم — ده رفيع، وماسحات كتير مش هتقراه. كبّر عرض اللاصق.');
-    else if (xdim) bits.push('عرض الوحدة الواحدة ' + xdim.toFixed(2) + ' مم — مناسب للماسحات.');
+    if (xdim && xdim < 0.19){
+      if (side){
+        var needMM = Math.ceil((maxModules * 0.19 + textMM + 2.8) / 5) * 5;
+        bits.push('الرقم جانب الباركود محتاج لاصق عرضه ' + needMM + ' مم على الأقل عشان الماسح يقراه. دلوقتي عرض الوحدة ' + xdim.toFixed(2) + ' مم — يا تكبّر عرض اللاصق، يا تحوّل «مكان الرقم» لـ«تحت الباركود».');
+      } else {
+        bits.push('عرض الوحدة الواحدة ' + xdim.toFixed(2) + ' مم — ده رفيع، وماسحات كتير مش هتقراه. كبّر عرض اللاصق.');
+      }
+    } else if (xdim) bits.push('عرض الوحدة الواحدة ' + xdim.toFixed(2) + ' مم — مناسب للماسحات.');
     layoutNote.textContent = bits.join(' ');
   }
 
@@ -442,7 +717,13 @@
 
   function drawBars(ctx, res, x, y, w, h){
     var total = res.widthModules;
-    var mod = w / total;
+    /* لو عرض الوحدة قريب من رقم صحيح نستخدمه (حدود حادة)، وإلا نرسم بكسر البكسل (نِسب أدق) */
+    var raw = w / total;
+    var near = Math.round(raw);
+    var mod = (near >= 1 && Math.abs(raw - near) <= 0.18) ? near : raw;
+    if (mod > raw) mod = raw;
+    x = x + Math.max(0, (w - total * mod) / 2);
+    w = total * mod;
     ctx.fillStyle = '#000';
     var pos = 0, run = 0, m = res.modules;
     for (var i = 0; i <= m.length; i++){
@@ -450,7 +731,8 @@
       if (run > 0){
         var x0 = x + (Code128.QUIET + pos) * mod;
         var x1 = x + (Code128.QUIET + pos + run) * mod;
-        ctx.fillRect(Math.round(x0), Math.round(y), Math.max(1, Math.round(x1) - Math.round(x0)), Math.round(h));
+        /* إحداثيات بكسر البكسل: العرض بيطلع بنسب دقيقة بدل ما يتقرّب ويشوّه النِسب */
+        ctx.fillRect(x0, y, Math.max(0.6, x1 - x0), h);
         pos += run; run = 0;
       }
       if (i < m.length) pos += 1;
@@ -470,7 +752,7 @@
   function sheetPNG(){
     if (!state.results.length) return;
     var L = state.layout || getLayout();
-    var DPI = 300, PX = DPI / 25.4;
+    var DPI = 350, PX = DPI / 25.4;
     var pageW = Math.round(210 * PX), pageH = Math.round(297 * PX);
     var list = state.results, pages = [];
     for (var p = 0; p < list.length; p += L.perPage) pages.push(list.slice(p, p + L.perPage));
@@ -484,19 +766,33 @@
       ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
 
       var mPx = L.m * PX, lwPx = L.lw * PX, lhPx = L.lh * PX;
+      var side = lblStyleEl.value === 'side';
+      var sMaxLen = 0;
+      list.forEach(function(r){ sMaxLen = Math.max(sMaxLen, r.code.length); });
+      var sTextMM = side ? Math.min(L.lw * 0.45, Math.max(12, sMaxLen * 1.35)) : 0;
       pageItems.forEach(function(r, i){
         var col = i % L.cols, row = Math.floor(i / L.cols);
         var x = pageW - mPx - (col + 1) * lwPx;   /* من اليمين للشمال */
         var y = mPx + row * lhPx;
         var padX = 1.4 * PX, padY = 1 * PX;
-        var fs = labelFontPt(L.lw, r.code) * PX / 2.8346;
-        var textH = fs * 1.35;
-        var boxX = x + padX, boxW = lwPx - 2 * padX;
-        var barY = y + padY, barH = lhPx - 2 * padY - textH;
-        if (barH > 4) drawBars(ctx, r.res, boxX, barY, boxW, barH);
-        ctx.fillStyle = '#000';
-        ctx.font = '700 ' + fs.toFixed(1) + 'px ui-monospace,Menlo,Consolas,monospace';
-        ctx.fillText(r.code, x + lwPx / 2, y + lhPx - padY - fs * 0.25);
+        var innerX = x + padX, innerW = lwPx - 2 * padX;
+        if (side){
+          var textW = sTextMM * PX;
+          var barW = innerW - textW;
+          var fsS = labelFontPt(sTextMM + 2, r.code) * PX / 2.8346;
+          if (lhPx - 2 * padY > 4) drawBars(ctx, r.res, innerX, y + padY, barW, lhPx - 2 * padY);
+          ctx.fillStyle = '#000';
+          ctx.font = '700 ' + fsS.toFixed(1) + 'px ui-monospace,Menlo,Consolas,monospace';
+          ctx.fillText(r.code, x + lwPx - padX - textW / 2, y + lhPx / 2 + fsS * 0.36);
+        } else {
+          var fs = labelFontPt(L.lw, r.code) * PX / 2.8346;
+          var textH = fs * 1.35;
+          var barY = y + padY, barH = lhPx - 2 * padY - textH;
+          if (barH > 4) drawBars(ctx, r.res, innerX, barY, innerW, barH);
+          ctx.fillStyle = '#000';
+          ctx.font = '700 ' + fs.toFixed(1) + 'px ui-monospace,Menlo,Consolas,monospace';
+          ctx.fillText(r.code, x + lwPx / 2, y + lhPx - padY - fs * 0.25);
+        }
         if (guidesEl.checked){
           ctx.strokeStyle = '#ddd'; ctx.lineWidth = 1;
           ctx.strokeRect(Math.round(x) + .5, Math.round(y) + .5, Math.round(lwPx), Math.round(lhPx));
@@ -545,6 +841,60 @@
     next();
   }
 
+  /* ---------- اختيار الملف والشيت ---------- */
+  function onFilePicked(){
+    var f = fileInput.files && fileInput.files[0];
+    if (!f) return;
+    fileState.name = f.name;
+    fileMsg.hidden = true;
+    fileSetup.hidden = true;
+    var ext = (f.name.split('.').pop() || '').toLowerCase();
+    if (ext === 'csv' || ext === 'txt'){
+      var fr = new FileReader();
+      fr.onload = function(){
+        try { loadRows(parseCSV(String(fr.result))); }
+        catch (e){ showFileError('مش قادر أقرا الملف: ' + e.message); }
+      };
+      fr.onerror = function(){ showFileError('مش قادر أفتح الملف.'); };
+      fr.readAsText(f, 'utf-8');
+      return;
+    }
+    ensureXLSX(function(){
+      var fr = new FileReader();
+      fr.onload = function(e){
+        try {
+          var wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+          fileState.wb = wb;
+          if (wb.SheetNames.length > 1){
+            sheetSel.innerHTML = wb.SheetNames.map(function(n, i){
+              return '<option value="' + i + '">' + esc(n) + '</option>';
+            }).join('');
+            sheetField.hidden = false;
+          } else {
+            sheetField.hidden = true;
+          }
+          loadSheet(0);
+        } catch (err){
+          showFileError('الملف مش مقروء كإكسل: ' + err.message);
+        }
+      };
+      fr.onerror = function(){ showFileError('مش قادر أفتح الملف.'); };
+      fr.readAsArrayBuffer(f);
+    });
+  }
+
+  function loadSheet(idx){
+    var wb = fileState.wb;
+    if (!wb) return;
+    var name = wb.SheetNames[idx] || wb.SheetNames[0];
+    var ws = wb.Sheets[name];
+    if (!ws){ showFileError('الشيت فاضي.'); return; }
+    fileState.sheetIndex = idx;
+    if (sheetSel) sheetSel.value = String(idx);
+    var rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '', blankrows: false });
+    loadRows(rows);
+  }
+
   /* ---------- رسالة قصيرة ---------- */
   var toastEl = null, toastTimer = null;
   function toast(msg){
@@ -562,6 +912,15 @@
 
   /* ---------- ربط الأحداث ---------- */
   goBtn.addEventListener('click', render);
+
+  tabPaste.addEventListener('click', function(){ setMode('paste'); });
+  tabFile.addEventListener('click', function(){ setMode('file'); });
+  pickFile.addEventListener('click', function(){ fileInput.click(); });
+  fileInput.addEventListener('change', onFilePicked);
+  colSel.addEventListener('change', updateColPreview);
+  convertBtn.addEventListener('click', convertFile);
+  lblStyleEl.addEventListener('change', function(){ if (state.results.length) buildSheets(); });
+  if (sheetSel) sheetSel.addEventListener('change', function(){ loadSheet(parseInt(sheetSel.value, 10) || 0); });
   codesEl.addEventListener('keydown', function(e){
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter'){ render(); }
   });
