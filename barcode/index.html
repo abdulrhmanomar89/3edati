@@ -401,11 +401,18 @@
     printRoot.innerHTML = html;
     fitSheets();
 
+    /* أضيق وحدة (X-dimension) — تحت 0.19 مم الماسحات الضعيفة بتبدأ تفشل */
+    var maxModules = 0;
+    for (var z = 0; z < list.length; z++) maxModules = Math.max(maxModules, list[z].res.widthModules);
+    var xdim = maxModules ? (L.lw - 2.8) / maxModules : 0;
+
     var bits = [];
     bits.push('الصفحة فيها ' + L.perPage + ' لاصق (' + L.cols + ' أعمدة × ' + L.rows + ' صفوف).');
     bits.push(pages.length === 1 ? 'كله في صفحة واحدة.' : ('المجموع ' + pages.length + ' صفحات A4.'));
     if (L.clamped) bits.push('عدد الأعمدة اللي طلبته مش داخل في عرض الورقة، فاتحسب ' + L.cols + ' أعمدة بس.');
     if (L.tiny) bits.push('المقاس ده صغير؛ لو الباركود طلع مش واضح كبّر عرض اللاصق.');
+    if (xdim && xdim < 0.19) bits.push('عرض الوحدة الواحدة ' + xdim.toFixed(2) + ' مم — ده رفيع، وماسحات كتير مش هتقراه. كبّر عرض اللاصق.');
+    else if (xdim) bits.push('عرض الوحدة الواحدة ' + xdim.toFixed(2) + ' مم — مناسب للماسحات.');
     layoutNote.textContent = bits.join(' ');
   }
 
