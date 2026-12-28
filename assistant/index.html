@@ -308,6 +308,7 @@ function speak(text){
       return false;
     }
     showVoiceHelp(false);
+    setStatus('');
     try { window.speechSynthesis.cancel(); } catch(e){}
     var u = new SpeechSynthesisUtterance(t);
     u.lang = v.lang;
