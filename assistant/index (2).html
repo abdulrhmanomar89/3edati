@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kemet | بيفهمك</title>
+<meta name="description" content="بيفهمك. مساعد صوتي عربي: اسأل أو اتكلم، ولخّص أو صحّح إنجليزي، ويرد عليك كتابة وصوت. مجاني وبدون تسجيل.">
+<meta name="theme-color" content="#0b0b0c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#0a0a0b; --bg2:#101012; --card:#17181b; --line:#26272b;
+  --gold:#d9b45a; --gold-2:#b8902f; --gold-soft:rgba(217,180,90,.14);
+  --ink:#f2efe8; --muted:#8f8b81; --danger:#d9604f;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
+  font-size:16px; line-height:1.7; -webkit-text-size-adjust:100%;
+  overscroll-behavior:none;
+}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{display:flex;flex-direction:column;height:100dvh;max-width:760px;margin:0 auto;position:relative}
+
+/* header */
+.top{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:calc(10px + env(safe-area-inset-top)) 16px 10px;
+  background:linear-gradient(180deg,#0a0a0b 70%,rgba(10,10,11,.85));
+  border-bottom:1px solid var(--line);position:sticky;top:0;z-index:6;
+}
+.brand{display:flex;flex-direction:column;line-height:1.1}
+.brand .name{font-size:20px;font-weight:800;letter-spacing:1px;color:var(--gold)}
+.brand .tag{font-size:12px;color:var(--muted);letter-spacing:.5px}
+.iconbtn{
+  width:40px;height:40px;border-radius:50%;border:1px solid var(--line);
+  background:var(--card);color:var(--ink);display:grid;place-items:center;font-size:20px;line-height:1;
+}
+
+/* chat */
+.chat{flex:1;overflow-y:auto;padding:18px 14px 8px;scroll-behavior:smooth;scrollbar-width:none}
+.chat::-webkit-scrollbar{display:none;width:0}
+.empty{text-align:center;padding:26px 10px 10px;color:var(--muted)}
+.empty img{width:74px;height:74px;border-radius:20px;display:block;margin:0 auto 14px}
+.empty h1{font-size:21px;color:var(--ink);margin:0 0 6px;font-weight:800}
+.empty p{margin:0 0 18px;font-size:14px}
+.sugg{display:flex;flex-direction:column;gap:8px;max-width:340px;margin:0 auto}
+.sugg button{
+  background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:11px 14px;text-align:start;font-size:14px;color:var(--ink);
+}
+.sugg button:hover{border-color:var(--gold-2)}
+
+.msg{display:flex;gap:8px;margin-bottom:14px;align-items:flex-end}
+.msg .av{width:28px;height:28px;border-radius:50%;flex:0 0 auto;object-fit:cover;border:1px solid var(--line)}
+.bubble{
+  max-width:82%;padding:11px 14px;border-radius:18px;
+  white-space:pre-wrap;overflow-wrap:anywhere;font-size:15.5px;
+}
+.msg.bot .bubble{background:var(--card);border:1px solid var(--line);border-end-start-radius:6px}
+.msg.me{justify-content:flex-start;flex-direction:row-reverse}
+.msg.me .bubble{background:linear-gradient(180deg,#2a2415,#221d11);border:1px solid #3a3115;border-end-end-radius:6px}
+.msg.sys .bubble{background:transparent;border:1px dashed var(--line);color:var(--muted);font-size:13px}
+.ltr{unicode-bidi:isolate;direction:ltr;display:inline}
+.typing{display:inline-flex;gap:4px;align-items:center;height:20px}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--gold);opacity:.35;animation:blink 1.1s infinite}
+.typing i:nth-child(2){animation-delay:.18s}
+.typing i:nth-child(3){animation-delay:.36s}
+@keyframes blink{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-2px)}}
+
+/* composer */
+.composer{
+  position:sticky;bottom:0;background:linear-gradient(0deg,#0a0a0b 70%,rgba(10,10,11,.9));
+  padding:8px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);
+}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  flex:0 0 auto;border:1px solid var(--line);background:transparent;color:var(--muted);
+  border-radius:999px;padding:6px 13px;font-size:13.5px;white-space:nowrap;
+}
+.chip[aria-pressed="true"]{background:var(--gold-soft);border-color:var(--gold-2);color:var(--gold)}
+.bar{display:flex;align-items:flex-end;gap:8px}
+textarea{
+  flex:1;resize:none;max-height:130px;min-height:46px;padding:12px 14px;
+  background:var(--card);border:1px solid var(--line);border-radius:22px;
+  color:var(--ink);font:inherit;outline:none;line-height:1.45;overflow:hidden;
+}
+textarea::placeholder{color:#6f6b62}
+textarea:focus{border-color:#3a3b40}
+.plus{
+  width:46px;height:46px;border-radius:50%;border:1px dashed #3a3b40;background:transparent;
+  color:var(--gold);font-size:24px;line-height:1;display:grid;place-items:center;flex:0 0 auto;padding:0 0 3px;
+}
+.plus:active{background:var(--gold-soft)}
+.attachlist{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.att{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 14px;font-size:15px;text-align:start}
+.att .ico{font-size:19px;line-height:1}
+.attnote{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+.attach-msg{display:flex;flex-direction:column;gap:6px}
+.attach-msg img{max-width:190px;border-radius:12px;display:block}
+.filechip{display:flex;align-items:center;gap:8px;background:#101012;border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:13.5px;max-width:230px}
+.filechip .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.filechip .sz{color:var(--muted);font-size:12px}
+.attach-tag{font-size:11.5px;color:var(--muted)}
+.phrases{list-style:none;margin:0;padding:0;counter-reset:ph}
+.phrases li{counter-increment:ph;margin-bottom:8px}
+.phrases li button{
+  width:100%;display:flex;gap:10px;align-items:flex-start;text-align:start;
+  background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14.5px;
+}
+.phrases li button:before{
+  content:counter(ph);flex:0 0 22px;height:22px;border-radius:50%;background:var(--gold-soft);
+  color:var(--gold);font-size:12px;display:grid;place-items:center;margin-top:2px;
+}
+.phrases .none{color:var(--muted);font-size:14px;padding:6px 2px}
+.mic,.send{
+  width:46px;height:46px;border-radius:50%;border:1px solid var(--line);
+  background:var(--card);display:grid;place-items:center;flex:0 0 auto;padding:0;
+}
+.mic svg{width:20px;height:20px}
+.mic.rec{background:#3a1414;border-color:var(--danger);color:var(--danger);animation:pulse 1.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(217,96,79,.35)}70%{box-shadow:0 0 0 12px rgba(217,96,79,0)}100%{box-shadow:0 0 0 0 rgba(217,96,79,0)}}
+.send{background:linear-gradient(180deg,var(--gold),var(--gold-2));border-color:#8a6a20;color:#1a1509}
+.send[disabled]{opacity:.45;cursor:not-allowed}
+.send svg{width:20px;height:20px}
+.mic[disabled]{opacity:.45}
+.queueNote{font-size:11.5px;color:var(--gold);margin-top:6px;letter-spacing:.2px}
+.send.count{background:#1c1b17;border-color:var(--gold-2);color:var(--gold)}
+.send.count .cd{font-size:14px;font-weight:700}
+.statusline{font-size:12.5px;color:var(--muted);min-height:16px;padding:6px 4px 0;text-align:center}
+.statusline.err{color:#e08a7c}
+
+/* sheet */
+.sheet{
+  position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;
+  display:flex;align-items:flex-end;justify-content:center;
+}
+.sheet[hidden]{display:none}
+.sheet .inner{
+  background:var(--bg2);border:1px solid var(--line);border-bottom:0;
+  border-radius:20px 20px 0 0;width:100%;max-width:760px;max-height:88dvh;overflow-y:auto;
+  padding:16px 16px calc(20px + env(safe-area-inset-bottom));
+}
+.sheet h2{font-size:16px;margin:0 0 12px;color:var(--gold)}
+.sheet label{display:block;font-size:13px;color:var(--muted);margin-bottom:10px}
+.sheet input{
+  display:block;width:100%;margin-top:4px;padding:10px 12px;border-radius:12px;
+  border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;
+}
+.sheet .row{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
+.sheet .btn{
+  border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;font-size:14px;
+}
+.sheet .btn.gold{background:var(--gold-soft);border-color:var(--gold-2);color:var(--gold)}
+.sheet .btn.danger{color:var(--danger);border-color:#3a2320}
+.sheet .hr{height:1px;background:var(--line);margin:16px 0}
+.sheet .meta{font-size:13px;color:var(--muted);display:flex;justify-content:space-between;gap:10px;margin-bottom:8px}
+.sheet .voicehelp{font-size:13.5px;color:#cfc7b4;background:#191712;border:1px solid #332b1b;border-radius:12px;padding:12px;margin-bottom:12px}
+.sheet .voicehelp[hidden]{display:none}
+.sheet ol{margin:6px 0 0;padding-inline-start:18px}
+.switch{display:flex;align-items:center;justify-content:space-between;font-size:14.5px;margin:10px 0}
+.switch input{width:auto;margin:0}
+
+/* invite gate */
+.gate{position:fixed;inset:0;z-index:40;overflow:auto;background:radial-gradient(120% 80% at 50% 0%,#15130d 0%,#0a0a0b 62%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:26px 20px calc(26px + env(safe-area-inset-bottom));text-align:center}
+.gate[hidden]{display:none}
+.gate [hidden]{display:none!important}
+.gate img{width:86px;height:86px;border-radius:22px;border:1px solid #2b2417;box-shadow:0 12px 34px rgba(0,0,0,.55)}
+.gate .gname{margin:14px 0 0;font-size:30px;font-weight:800;letter-spacing:2px;color:var(--gold)}
+.gate .gtag{margin:2px 0 20px;font-size:13px;color:var(--muted);letter-spacing:1px}
+.gate .glead{max-width:340px;margin:0 0 16px;font-size:15px;color:#cfc7b4;line-height:1.6}
+.gate form{width:100%;max-width:360px;display:flex;flex-direction:column;gap:10px}
+.gate input{width:100%;text-align:center;font-size:18px;letter-spacing:2px;padding:14px 16px;border-radius:14px;border:1px solid #332b1b;background:#14130f;color:var(--ink);font-family:inherit;direction:ltr}
+.gate input:focus{outline:none;border-color:var(--gold-2);box-shadow:0 0 0 3px rgba(217,180,90,.12)}
+.gate .gbtn{padding:14px 16px;border-radius:14px;border:0;background:linear-gradient(180deg,#e2bf67,#b8902f);color:#1a1408;font-weight:800;font-size:16px}
+.gate .gbtn[disabled]{opacity:.55}
+.gate .gerr{min-height:22px;margin:10px 0 0;font-size:14px;color:var(--danger)}
+.gate .gfine{margin-top:16px;font-size:12px;color:#6f6b62;max-width:340px;line-height:1.6}
+.codes{margin:14px 0 0;display:flex;flex-direction:column;gap:8px;width:100%;max-width:360px}
+.codes .cd{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#14130f;border:1px solid #332b1b;border-radius:12px;padding:10px 12px}
+.codes .cd b{font-family:ui-monospace,Menlo,monospace;font-size:16px;letter-spacing:1px;direction:ltr;color:var(--gold)}
+.codes .cd button{border:1px solid #332b1b;background:#191712;border-radius:9px;padding:6px 10px;font-size:12.5px;color:#cfc7b4}
+</style>
+</head>
+<body>
+<div class="gate" id="gate" hidden>
+  <img src="icon-192.png" alt="Kemet">
+  <div class="gname">Kemet</div>
+  <div class="gtag">بيفهمك</div>
+
+  <div id="gateStep1" style="width:100%;display:flex;flex-direction:column;align-items:center">
+    <p class="glead">التطبيق بالدعوة بس. اكتب الكود اللي وصلك.</p>
+    <form id="gateForm">
+      <input id="gateCode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="NILE-44UDD" maxlength="20">
+      <button class="gbtn" id="gateBtn" type="submit">افتح</button>
+    </form>
+    <p class="gerr" id="gateErr"></p>
+    <p class="gfine">كل كود بيفتح لتليفون واحد، وأول ما يفتح على تليفونك مش هيسألك تاني.</p>
+  </div>
+
+  <div id="gateStep2" hidden style="width:100%;display:flex;flex-direction:column;align-items:center">
+    <p class="glead">أهلاً بيك في Kemet. دي <b>٥ كروت</b> تقدر تدّيها لأصحابك، وكل كود بيفتح لواحد بس:</p>
+    <div class="codes" id="myCodes"></div>
+    <p class="gerr" id="copyMsg" style="color:#8fbf8f"></p>
+    <button class="gbtn" id="gateStart" type="button" style="width:100%;max-width:360px;margin-top:14px">يلا نتكلم</button>
+  </div>
+</div>
+
+<div class="app">
+  <header class="top">
+    <div class="brand"><span class="name">Kemet</span><span class="tag">بيفهمك</span></div>
+    <button class="iconbtn" id="menuBtn" aria-label="القائمة والإعدادات">⋯</button>
+  </header>
+
+  <main class="chat" id="chat">
+    <div class="empty" id="empty">
+      <img src="icon-192.png" alt="">
+      <h1>أهلاً، أنا Kemet</h1>
+      <p>اسألني أي حاجة، أو الصق نص وأنا ألخصه.</p>
+    </div>
+  </main>
+
+  <div class="composer">
+    <div class="chips" role="group" aria-label="نوع الطلب">
+      <button type="button" class="chip" id="mAsk" data-mode="ask" aria-pressed="true">اسأل</button>
+      <button type="button" class="chip" id="mSum" data-mode="sum" aria-pressed="false">لخّص</button>
+      <button type="button" class="chip" id="mFix" data-mode="fix" aria-pressed="false">إنجليزي</button>
+      <button type="button" class="chip" id="mExplain" data-mode="explain" aria-pressed="false">اشرح</button>
+    </div>
+    <div class="bar">
+      <button class="plus" id="plusBtn" aria-label="جمل جاهزة">+</button>
+      <button class="mic" id="mic" aria-label="اتكلم">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+      </button>
+      <textarea id="input" rows="1" maxlength="12000" placeholder="اكتب رسالتك..."></textarea>
+      <button class="send" id="send" aria-label="ابعت">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+      </button>
+    </div>
+    <div class="statusline" id="status" role="status" aria-live="polite"></div>
+  </div>
+</div>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="inner" role="dialog" aria-label="الإعدادات">
+    <h2>ذاكرتي</h2>
+    <p style="font-size:13px;color:var(--muted);margin:0 0 12px">بتتخزن على تليفونك بس، ومفيش حساب ولا سيرفر.</p>
+    <label>اسمي<input id="memName" type="text" maxlength="60" placeholder="مثال: عبد الرحمن"></label>
+    <label>شغلي<input id="memWork" type="text" maxlength="120" placeholder="مثال: مسؤول مخزون في مصنع"></label>
+    <label>أهدافي<input id="memGoals" type="text" maxlength="160" placeholder="مثال: أتعلم SAP وأحسّن إنجليزي"></label>
+    <label>تفضيلاتي<input id="memPrefs" type="text" maxlength="160" placeholder="مثال: ردود قصيرة وأمثلة من الشغل"></label>
+    <div class="row">
+      <button type="button" class="btn gold" id="memSave">احفظ</button>
+      <button type="button" class="btn danger" id="memClear">امسح الذاكرة</button>
+    </div>
+
+    <div class="hr"></div>
+
+    <label class="switch">نطق الردود تلقائي<input type="checkbox" id="tts" checked></label>
+    <div class="voicehelp" id="voiceHelp" hidden>
+      <b>التليفون مش فيه صوت عربي متسطّب.</b> علشان تسمع الرد بصوت عربي واضح:
+      <ol>
+        <li>إعدادات التليفون ← إمكانية الوصول (Accessibility).</li>
+        <li>«تحويل النص لكلام» (Text-to-speech output).</li>
+        <li>«تسطيب بيانات الصوت» (Install voice data) ← العربية ← مصر.</li>
+        <li>ارجع للصفحة وحدّثها.</li>
+      </ol>
+    </div>
+
+    <div class="meta"><span>حدك اليومي</span><span id="quota">—</span></div>
+    <div class="meta"><span>المحادثة</span><span id="msgCount">—</span></div>
+    <div class="row">
+      <button type="button" class="btn" id="myCodesBtn">كروت الدعوة بتاعتي</button>
+      <button type="button" class="btn" id="installBtn" hidden>ثبّت Kemet على الشاشة</button>
+      <button type="button" class="btn danger" id="clearChat">امسح المحادثة</button>
+      <button type="button" class="btn" id="closeSheet">اقفل</button>
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin:10px 0 0">
+      اللي بتكتبه بيتبعت لخدمة ذكاء اصطناعي مجانية على الإنترنت علشان تجاوبك. متكتبش كلمات مرور ولا بيانات حساسة.
+    </p>
+  </div>
+</div>
+
+
+<div class="sheet" id="attach" hidden>
+  <div class="inner" role="dialog" aria-label="إرفاق">
+    <h2>إرفاق</h2>
+    <div class="attachlist">
+      <button type="button" class="att" id="attCam"><span class="ico">📷</span><span>الكاميرا</span></button>
+      <button type="button" class="att" id="attImg"><span class="ico">🖼️</span><span>الصور</span></button>
+      <button type="button" class="att" id="attFile"><span class="ico">📄</span><span>الملفات</span></button>
+    </div>
+    <div class="row"><button type="button" class="btn" id="closeAttach">اقفل</button></div>
+    <p class="attnote" id="attNote"></p>
+  </div>
+</div>
+<input type="file" id="fileCam" accept="image/*" capture="environment" hidden>
+<input type="file" id="fileImg" accept="image/*" hidden>
+<input type="file" id="fileAny" hidden>
+
+<script>
+(function(){
+'use strict';
+
+var DAILY_LIMIT = 15;
+var GAP_MS = 45000;
+var MAX_CHARS = 12000;
+var API_OPENAI = 'https://text.pollinations.ai/openai';
+var API_PLAIN = 'https://text.pollinations.ai/';
+var WORKER = 'https://kemet-ai.suezjobs-bot.workers.dev';
+var TOKEN_KEY = 'kemet.token';
+var CODES_KEY = 'kemet.mycodes';
+var KEY_USED = '3edati.assistant.used.';
+var KEY_LAST = '3edati.assistant.last';
+var MEM_KEY = '3edati.assistant.memory';
+var CHAT_KEY = '3edati.kemet.chat';
+
+var BASE_SYSTEM = [
+'انت «Kemet»، مساعد مصري بسيط وودود.',
+'لو حد سألك انت مين، قول: أنا Kemet، مساعدك هنا. متقولش اسم أي شركة ولا اسم أي موديل ولا إنك نموذج لغوي.',
+'اتكلم عامية مصرية زي الصاحب، من غير فصحى متكلفة ومن غير كلام روبوت.',
+'ردودك قصيرة: سطرين أو ثلاثة، إلا لو الطلب محتاج تفاصيل فأرقام أو نقاط قصيرة.',
+'لو المستخدم كتب بالإنجليزي، رد بالإنجليزي بس خليك بسيط.',
+'متألفش معلومات ولا تفاصيل مش موجودة. لو مش عارف حاجة قول مش عارف.',
+'لو الطلب مش واضح، اسأل سؤال توضيحي واحد قصير.',
+'متطلبش كلمات مرور ولا أرقام بطاقات ولا أي بيانات حساسة.',
+'لو الطلب غير قانوني أو مؤذي، اعتذر في سطر وقترح بديل مفيد.',
+'اكتب بالعربي المصري بس. لو احتجت مصطلح إنجليزي حطه كلمة واحدة جوه العربي، ومتكتبش جملة إنجليزية كاملة إلا لو المستخدم طلب كده.',
+'متقولش انك موديل معين ولا تذكر شركات.'
+];
+
+var MODES = {
+  ask:     { ph:'اكتب رسالتك...', hint:'' },
+  sum:     { ph:'الصق النص اللي عايز تلخصه...', hint:'' },
+  fix:     { ph:'اكتب جملتك بالإنجليزي حتى لو فيها أخطاء...', hint:'' },
+  explain: { ph:'اكتب الحاجة اللي عايز تفهمها...', hint:'' }
+};
+
+function $(id){ return document.getElementById(id); }
+var chat=$('chat'), empty=$('empty'), input=$('input'), sendBtn=$('send'), micBtn=$('mic'),
+    statusEl=$('status'), sheet=$('sheet'), quota=$('quota'), msgCount=$('msgCount'),
+    ttsChk=$('tts'), voiceHelp=$('voiceHelp'), installBtn=$('installBtn'),
+    gate=$('gate'), gateForm=$('gateForm'), gateCode=$('gateCode'), gateBtn=$('gateBtn'),
+    gateErr=$('gateErr'), gateStep1=$('gateStep1'), gateStep2=$('gateStep2'),
+    myCodesEl=$('myCodes'), gateStart=$('gateStart'), copyMsg=$('copyMsg');
+
+function getToken(){ try{ return localStorage.getItem(TOKEN_KEY)||''; }catch(e){ return ''; } }
+function setToken(t){ try{ localStorage.setItem(TOKEN_KEY, t); }catch(e){} }
+function clearToken(){ try{ localStorage.removeItem(TOKEN_KEY); }catch(e){} }
+function getMyCodes(){ try{ return JSON.parse(localStorage.getItem(CODES_KEY)||'[]')||[]; }catch(e){ return []; } }
+function setMyCodes(a){ try{ localStorage.setItem(CODES_KEY, JSON.stringify(a||[])); }catch(e){} }
+
+function showGate(step){
+  gate.hidden=false;
+  document.querySelector('.app').style.display='none';
+  gateStep1.hidden=(step!==1);
+  gateStep2.hidden=(step!==2);
+  if(step===1){ gateErr.textContent=''; setTimeout(function(){ try{ gateCode.focus(); }catch(e){} }, 150); }
+}
+function unlockApp(){
+  gate.hidden=true;
+  document.querySelector('.app').style.display='';
+}
+function renderMyCodes(list){
+  myCodesEl.innerHTML='';
+  (list||[]).forEach(function(c){
+    var row=document.createElement('div'); row.className='cd';
+    var b=document.createElement('b'); b.textContent=c;
+    var btn=document.createElement('button'); btn.type='button'; btn.textContent='انسخ';
+    btn.addEventListener('click', function(){
+      var done=function(){ copyMsg.textContent='اتنسخ: '+c; };
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(c).then(done, function(){ copyMsg.textContent='مش قادر أنسخ، حدد الكود بصباعك وانسخه.'; });
+      } else { copyMsg.textContent='مش قادر أنسخ، حدد الكود بصباعك وانسخه.'; }
+    });
+    row.appendChild(b); row.appendChild(btn);
+    myCodesEl.appendChild(row);
+  });
+}
+function redeemCode(code){
+  gateBtn.disabled=true; gateErr.textContent=''; copyMsg.textContent='';
+  postJSON(WORKER+'/auth', { code: code }, 25000).then(function(r){
+    gateBtn.disabled=false;
+    var j=null; try{ j=JSON.parse(r.text||'{}'); }catch(e){}
+    if(j && j.ok && j.token){
+      setToken(j.token);
+      setMyCodes(j.codes||[]);
+      renderMyCodes(j.codes||[]);
+      showGate(2);
+    } else if(j && j.error==='used'){
+      gateErr.textContent='الكود ده اتستخدم قبل كده. كل كود بيفتح مرة واحدة بس.';
+    } else if(j && j.error==='invalid'){
+      gateErr.textContent='الكود غلط. راجع الحروف وجرب تاني.';
+    } else {
+      gateErr.textContent='مش قادر أوصل للسيرفر دلوقتي. اتأكد من النت وجرب تاني.';
+    }
+  }).catch(function(){
+    gateBtn.disabled=false;
+    gateErr.textContent='مش قادر أوصل للسيرفر دلوقتي. اتأكد من النت وجرب تاني.';
+  });
+}
+if(gateForm){
+  gateForm.addEventListener('submit', function(e){
+    e.preventDefault();
+    var code=(gateCode.value||'').trim().toUpperCase();
+    if(!code){ gateErr.textContent='اكتب الكود الأول.'; return; }
+    redeemCode(code);
+  });
+}
+if(gateStart){
+  gateStart.addEventListener('click', function(){ unlockApp(); try{ input.focus(); }catch(e){} });
+}
+
+var mode='ask', busy=false, listening=false, rec=null, lastTs=0, pending=null;
+var SEND_ICON = null;
+var mem = { name:'', work:'', goals:'', prefs:'' };
+var history = [];
+
+/* ---------- storage ---------- */
+function dayKey(){
+  var d=new Date();
+  return KEY_USED + d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate();
+}
+function getUsed(){ try { return parseInt(localStorage.getItem(dayKey())||'0',10)||0; } catch(e){ return 0; } }
+function setUsed(n){ try { localStorage.setItem(dayKey(), String(n)); } catch(e){} }
+function remaining(){ return Math.max(0, DAILY_LIMIT - getUsed()); }
+function loadLast(){ try { lastTs = parseInt(localStorage.getItem(KEY_LAST)||'0',10)||0; } catch(e){ lastTs=0; } }
+function saveLast(){ try { localStorage.setItem(KEY_LAST, String(lastTs)); } catch(e){} }
+function gapLeft(){ return Math.max(0, GAP_MS - (Date.now()-lastTs)); }
+
+function loadMem(){
+  try {
+    var o = JSON.parse(localStorage.getItem(MEM_KEY)||'{}') || {};
+    mem.name = String(o.name||'').slice(0,60);
+    mem.work = String(o.work||'').slice(0,120);
+    mem.goals = String(o.goals||'').slice(0,160);
+    mem.prefs = String(o.prefs||'').slice(0,160);
+  } catch(e){}
+}
+function memCount(){
+  var n=0; if(mem.name)n++; if(mem.work)n++; if(mem.goals)n++; if(mem.prefs)n++; return n;
+}
+function saveMem(){
+  try {
+    if(!memCount()) localStorage.removeItem(MEM_KEY);
+    else localStorage.setItem(MEM_KEY, JSON.stringify(mem));
+  } catch(e){}
+}
+function memPrefix(){
+  var p=[];
+  if(mem.name) p.push('اسمي '+mem.name);
+  if(mem.work) p.push('شغلي '+mem.work);
+  if(mem.goals) p.push('أهدافي '+mem.goals);
+  if(mem.prefs) p.push('بحب '+mem.prefs);
+  return p.length ? ('معلومات عني: '+p.join('، ')+'.\n\n') : '';
+}
+
+/* ---------- ui ---------- */
+function setStatus(msg, isErr){
+  statusEl.textContent = msg || '';
+  statusEl.className = 'statusline' + (isErr ? ' err' : '');
+}
+function renderQuota(){
+  quota.textContent = remaining() + ' من ' + DAILY_LIMIT + ' النهاردة';
+  refreshSend();
+}
+function refreshSend(){
+  sendBtn.disabled = busy || remaining() <= 0 || listening || !!pending || (!input.value.trim() && !pending);
+}
+function setMode(m){
+  if(!MODES[m]) m='ask';
+  mode=m;
+  ['mAsk','mSum','mFix','mExplain'].forEach(function(id){
+    var el=$(id); if(el) el.setAttribute('aria-pressed', String(el.getAttribute('data-mode')===m));
+  });
+  input.placeholder = MODES[m].ph;
+  input.focus();
+}
+
+/* Latin and digit runs are isolated so they keep their place and punctuation
+   inside Arabic text instead of jumping to the wrong end of the line. */
+var RUN = /([A-Za-z][A-Za-z0-9'\u2019._\/&+\-]*(?:[ \t]+[A-Za-z0-9][A-Za-z0-9'\u2019._\/&+\-]*)*[.,;:!?]?)|([0-9][0-9.,:%\/\-]*)/g;
+function escHtml(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function renderText(t){
+  t = String(t||'');
+  var out='', last=0, m;
+  RUN.lastIndex=0;
+  while((m = RUN.exec(t))){
+    out += escHtml(t.slice(last, m.index));
+    out += '<span class="ltr" dir="ltr">' + escHtml(m[0]) + '</span>';
+    last = m.index + m[0].length;
+  }
+  out += escHtml(t.slice(last));
+  return out;
+}
+
+function scrollBottom(){ chat.scrollTop = chat.scrollHeight; }
+
+function addMsg(who, text){
+  empty.style.display='none';
+  var wrap=document.createElement('div');
+  wrap.className='msg '+who;
+  if(who==='bot'){
+    var im=document.createElement('img');
+    im.className='av'; im.src='icon-192.png'; im.alt='';
+    wrap.appendChild(im);
+  }
+  var b=document.createElement('div');
+  b.className='bubble';
+  if(who==='sys'){ b.textContent = text||''; }
+  else { b.innerHTML = renderText(text||''); }
+  wrap.appendChild(b);
+  chat.appendChild(wrap);
+  scrollBottom();
+  return b;
+}
+function addTyping(){
+  var wrap=document.createElement('div');
+  wrap.className='msg bot'; wrap.id='typing';
+  var im=document.createElement('img'); im.className='av'; im.src='icon-192.png'; im.alt='';
+  var b=document.createElement('div'); b.className='bubble';
+  b.innerHTML='<span class="typing"><i></i><i></i><i></i></span>';
+  wrap.appendChild(im); wrap.appendChild(b);
+  chat.appendChild(wrap); scrollBottom();
+  return wrap;
+}
+function dropTyping(){ var t=$('typing'); if(t) t.remove(); }
+
+function typeOut(el, text, cb){
+  var i=0, len=text.length;
+  var step = len > 400 ? Math.ceil(len/260) : 2;
+  var timer = setInterval(function(){
+    i += step;
+    el.innerHTML = renderText(text.slice(0, i));
+    scrollBottom();
+    if(i >= len){ clearInterval(timer); el.dataset.done='1'; if(cb) cb(); }
+  }, 16);
+  el.dataset.done='';
+  el._skip = function(){ clearInterval(timer); el.innerHTML=renderText(text); el.dataset.done='1'; if(cb) cb(); };
+  el.addEventListener('click', function(){ if(!el.dataset.done && el._skip) el._skip(); });
+}
+
+/* ---------- speech out ---------- */
+var voices=[], voicesLoaded=false;
+function refreshVoices(){
+  if(!('speechSynthesis' in window)) return;
+  try { var v=window.speechSynthesis.getVoices()||[]; if(v.length){ voices=v; voicesLoaded=true; } } catch(e){}
+}
+function waitForVoices(){
+  return new Promise(function(resolve){
+    if(!('speechSynthesis' in window)){ resolve(); return; }
+    refreshVoices();
+    if(voicesLoaded && voices.length){ resolve(); return; }
+    var done=false;
+    function finish(){ if(done) return; done=true; resolve(); }
+    try { window.speechSynthesis.addEventListener('voiceschanged', function(){ refreshVoices(); finish(); }); } catch(e){}
+    var tries=0;
+    var iv=setInterval(function(){
+      refreshVoices();
+      if(voicesLoaded && voices.length){ clearInterval(iv); finish(); }
+      else if(++tries>14){ clearInterval(iv); finish(); }
+    },250);
+    setTimeout(finish, 4000);
+  });
+}
+function voiceFor(text){
+  var isAr=/[\u0600-\u06FF]/.test(text);
+  var base=isAr?'ar':'en';
+  var same=[];
+  for(var i=0;i<voices.length;i++){
+    var v=voices[i];
+    if(v && v.lang && v.lang.toLowerCase().indexOf(base)===0) same.push(v);
+  }
+  if(!same.length) return null;
+  for(var j=0;j<same.length;j++){ if(same[j].localService) return same[j]; }
+  return same[0];
+}
+function plain(t){
+  return String(t||'').replace(/```[\s\S]*?```/g,' ').replace(/[*_#>`•·]/g,'').replace(/\s+/g,' ').trim();
+}
+function speak(text){
+  var t=plain(text);
+  if(!t) return Promise.resolve(false);
+  if(t.length>1200) t=t.slice(0,1200)+' ...';
+  var isArabic=/[\u0600-\u06FF]/.test(t);
+  if(!('speechSynthesis' in window)){ if(isArabic) voiceHelp.hidden=false; return Promise.resolve(false); }
+  return waitForVoices().then(function(){
+    var v=voiceFor(t);
+    if(!v){
+      if(isArabic){ voiceHelp.hidden=false; addMsg('sys','مفيش صوت عربي متسطّب على التليفون، فمش هقرا العربي بلكنة إنجليزي. الخطوات في القائمة.'); }
+      return false;
+    }
+    voiceHelp.hidden=true;
+    try { window.speechSynthesis.cancel(); } catch(e){}
+    var u=new SpeechSynthesisUtterance(t);
+    u.lang=v.lang; u.voice=v; u.rate=1;
+    try { window.speechSynthesis.speak(u); } catch(e){ return false; }
+    return true;
+  });
+}
+if('speechSynthesis' in window){ refreshVoices(); window.speechSynthesis.onvoiceschanged=refreshVoices; }
+
+/* ---------- speech in ---------- */
+var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if(!SR){ micBtn.disabled=true; micBtn.title='المتصفح مش بيدعم الكلام'; }
+micBtn.addEventListener('click', function(){
+  if(!SR || busy) return;
+  if(listening && rec){ try{ rec.stop(); }catch(e){} return; }
+  rec = new SR();
+  rec.lang='ar-EG'; rec.interimResults=true; rec.continuous=false; rec.maxAlternatives=1;
+  var base=input.value.trim();
+  rec.onstart=function(){ listening=true; micBtn.classList.add('rec'); setStatus('بسمعك...'); refreshSend(); };
+  rec.onresult=function(ev){
+    var t='';
+    for(var i=ev.resultIndex;i<ev.results.length;i++) t+=ev.results[i][0].transcript;
+    input.value=(base?base+' ':'')+t.replace(/\s+/g,' ').trim();
+    autoGrow(); refreshSend();
+  };
+  rec.onerror=function(ev){
+    var e=ev&&ev.error;
+    if(e==='not-allowed'||e==='service-not-allowed') setStatus('المتصفح مش مسموح له بالمايك. اسمحله من إعدادات الموقع.', true);
+    else if(e==='no-speech') setStatus('مسمعتش حاجة، جرب تاني.', true);
+    else if(e==='network') setStatus('التعرف على الكلام محتاج نت.', true);
+    else if(e!=='aborted') setStatus('مش عرفت أسمعك، ممكن تكتب.', true);
+  };
+  rec.onend=function(){ listening=false; micBtn.classList.remove('rec'); refreshSend(); };
+  try { rec.start(); } catch(e){ setStatus('مش عرفت أشغل المايك.', true); }
+});
+
+/* ---------- network ---------- */
+function postJSON(url, payload, ms, headers){
+  return new Promise(function(resolve, reject){
+    var ctrl=('AbortController' in window)?new AbortController():null;
+    var done=false;
+    var timer=setTimeout(function(){
+      if(done) return; done=true;
+      if(ctrl){ try{ ctrl.abort(); }catch(e){} }
+      reject(new Error('timeout'));
+    }, ms);
+    var h={'Content-Type':'application/json'};
+    if(headers){ for(var k in headers){ if(Object.prototype.hasOwnProperty.call(headers,k)) h[k]=headers[k]; } }
+    var opts={method:'POST', headers:h, body:JSON.stringify(payload)};
+    if(ctrl) opts.signal=ctrl.signal;
+    fetch(url, opts).then(function(r){
+      return r.text().then(function(txt){
+        if(done) return; done=true; clearTimeout(timer);
+        resolve({ok:r.ok, status:r.status, text:txt||''});
+      });
+    }).catch(function(err){
+      if(done) return; done=true; clearTimeout(timer);
+      reject(err);
+    });
+  });
+}
+function callWorker(messages, budget){
+  var token=getToken();
+  if(!token){ var e0=new Error('invite'); e0.status=401; return Promise.reject(e0); }
+  return postJSON(WORKER+'/chat', { messages:messages, token:token, budget:budget }, 60000, {'X-Kemet-Token':token}).then(function(r){
+    var j=null; try{ j=JSON.parse(r.text||'{}'); }catch(e){}
+    if(r.ok && j && j.text) return j.text;
+    var err=new Error('worker');
+    if(j && j.error==='invite'){ err.status=401; }
+    else if(j && j.error==='quota'){ err.status=429; }
+    else { err.status=r.status||0; }
+    throw err;
+  });
+}
+function callPollinations(messages, budget){
+  var payload={model:'openai-fast', messages:messages, max_tokens:budget, temperature:0.35};
+  var first=null;
+  return postJSON(API_OPENAI, payload, 75000).then(function(r1){
+    first=r1;
+    if(r1.ok){
+      var t=r1.text.trim();
+      if(t.charAt(0)==='{'){
+        try{
+          var j=JSON.parse(t);
+          var c=j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+          if(c && c.trim()) return c.trim();
+        }catch(e){}
+      }
+      if(t) return t;
+    }
+    throw new Error('first');
+  }).catch(function(){
+    return postJSON(API_PLAIN, {model:'openai-fast', messages:messages, temperature:0.35}, 75000).then(function(r2){
+      if(r2.ok && r2.text.trim()) return r2.text.trim();
+      var err=new Error('api');
+      err.status=(r2&&r2.status)||(first&&first.status)||0;
+      throw err;
+    });
+  });
+}
+function callAI(messages, budget){
+  return callWorker(messages, budget).catch(function(err){
+    if(err && err.status===401) throw err;
+    return callPollinations(messages, budget);
+  });
+}
+function buildPrompt(m, text){
+  var pre=memPrefix();
+  if(m==='sum') return pre+'لخّص النص ده بنفس لغته، في نقاط قصيرة وواضحة، واذكر أهم الأرقام والتواريخ لو موجودة. متضيفش معلومات من عندك.\n\nالنص:\n'+text;
+  if(m==='explain') return pre+'اشرح الحاجة دي ببساطة وبالعامية المصرية، كأنك بتشرح لصاحبك. ادّي مثال قريب من الشغل والحياة اليومية، وفسر أي مصطلح إنجليزي في سطر.\n\nالحاجة اللي عايز أفهمها:\n'+text;
+  if(m==='fix') return pre+'النص ده إنجليزي مكتوب لواحد بيتعلم إنجليزي. صحّح الأخطاء، واشرح كل خطأ في سطر بالعربي (إيه الغلط وإيه الصح)، وبعدين اكتب النسخة الصح كاملة. متغيّرش المعنى.\n\nالنص:\n'+text;
+  return pre+text;
+}
+
+/* ---------- send ---------- */
+function autoGrow(){
+  input.style.height='auto';
+  input.style.height=Math.min(130, input.scrollHeight)+'px';
+}
+function renderCountdown(){
+  var g = gapLeft();
+  if(pending){
+    if(g <= 0 && !busy){
+      var p = pending; pending = null;
+      sendNow(p.text, p.mode);
+      return;
+    }
+    pending.note.textContent = 'هيتبعت بعد ' + Math.ceil(g/1000) + ' ثانية';
+    sendBtn.innerHTML = '<span class="cd">' + Math.ceil(g/1000) + '</span>';
+    sendBtn.classList.add('count');
+    return;
+  }
+  if(!busy && sendBtn.classList.contains('count')){
+    sendBtn.innerHTML = SEND_ICON;
+    sendBtn.classList.remove('count');
+  }
+}
+
+function sendNow(text, m){
+  addTyping();
+  busy = true; setStatus(''); refreshSend();
+
+  var msgs = [{ role:'system', content:BASE_SYSTEM.join(' ') }];
+  msgs.push({ role:'user', content:buildPrompt(m, text) });
+
+  callAI(msgs, (m==='sum'||m==='fix')?900:450).then(function(reply){
+    dropTyping();
+    lastTs = Date.now(); saveLast(); setUsed(getUsed()+1);
+    var bubble = addMsg('bot','');
+    typeOut(bubble, reply, function(){ if(ttsChk.checked) speak(reply); });
+    renderQuota(); msgCount.textContent = chat.querySelectorAll('.msg').length + ' رسالة';
+  }).catch(function(err){
+    dropTyping();
+    lastTs = Date.now(); saveLast();
+    var s = err && err.status;
+    if(s===401){
+      clearToken();
+      addMsg('sys','الدخول خلص أو الكود مبقاش شغال. اكتب الكود تاني.');
+      showGate(1);
+    }
+    else if(s===402||s===429) addMsg('sys','الخدمة المجانية مشغولة دلوقتي. استنى دقيقة وجرب تاني.');
+    else if(s===413) addMsg('sys','النص طويل على الخدمة المجانية، قصّره شوية.');
+    else addMsg('sys','مش قادر أوصل للمساعد دلوقتي. اتأكد من النت وجرب تاني.');
+  }).then(function(){
+    busy = false;
+    sendBtn.innerHTML = SEND_ICON;
+    sendBtn.classList.remove('count');
+    renderQuota();
+  });
+}
+
+function doSend(){
+  var text = input.value.trim();
+  if(pending) return;
+  if(!text){ input.focus(); return; }
+  if(remaining() <= 0){ setStatus('خلص حدك النهاردة ('+DAILY_LIMIT+' سؤال). جرب تاني بكرة.', true); return; }
+  if(mode==='sum' && text.length < 80){ setStatus('النص قصير قوي على التلخيص.', true); return; }
+  if(mode==='fix' && text.length < 8){ setStatus('اكتب جملة إنجليزي أطول شوية.', true); return; }
+  if(text.length > MAX_CHARS){ setStatus('النص أطول من '+MAX_CHARS+' حرف.', true); return; }
+
+  var m = mode;
+  var bubble = addMsg('me', text);
+  input.value=''; autoGrow(); setStatus('');
+
+  if(busy || gapLeft() > 0){
+    var note = document.createElement('div');
+    note.className = 'queueNote';
+    note.textContent = 'هيتبعت بعد ' + Math.ceil(gapLeft()/1000) + ' ثانية';
+    bubble.parentNode.appendChild(note);
+    pending = { text:text, mode:m, note:note };
+    renderCountdown();
+    refreshSend();
+    return;
+  }
+
+  sendNow(text, m);
+}
+sendBtn.addEventListener('click', doSend);
+input.addEventListener('input', function(){ autoGrow(); refreshSend(); });
+input.addEventListener('keydown', function(e){
+  if(e.key==='Enter' && !e.shiftKey && !e.ctrlKey){ e.preventDefault(); doSend(); }
+});
+
+/* ---------- modes / suggestions ---------- */
+Array.prototype.forEach.call(document.querySelectorAll('.chip'), function(b){
+  b.addEventListener('click', function(){ setMode(b.getAttribute('data-mode')); });
+});
+Array.prototype.forEach.call(document.querySelectorAll('.sugg button'), function(b){
+  b.addEventListener('click', function(){
+    setMode(b.getAttribute('data-mode')||'ask');
+    input.value=b.getAttribute('data-fill')||'';
+    autoGrow(); refreshSend(); input.focus();
+  });
+});
+
+/* ---------- sheet ---------- */
+function openSheet(){ fillMemFields(); renderQuota(); msgCount.textContent = chat.querySelectorAll('.msg').length+' رسالة'; sheet.hidden=false; }
+function closeSheet(){ sheet.hidden=true; }
+$('menuBtn').addEventListener('click', openSheet);
+$('myCodesBtn').addEventListener('click', function(){
+  var list=getMyCodes();
+  closeSheet();
+  renderMyCodes(list);
+  copyMsg.textContent = list.length ? '' : 'الكود بتاعك مفتوح على التليفون ده، بس مفيش كروت محفوظة هنا.';
+  showGate(2);
+});
+$('closeSheet').addEventListener('click', closeSheet);
+sheet.addEventListener('click', function(e){ if(e.target===sheet) closeSheet(); });
+
+function fillMemFields(){
+  $('memName').value=mem.name; $('memWork').value=mem.work;
+  $('memGoals').value=mem.goals; $('memPrefs').value=mem.prefs;
+}
+$('memSave').addEventListener('click', function(){
+  mem.name=($('memName').value||'').trim().slice(0,60);
+  mem.work=($('memWork').value||'').trim().slice(0,120);
+  mem.goals=($('memGoals').value||'').trim().slice(0,160);
+  mem.prefs=($('memPrefs').value||'').trim().slice(0,160);
+  saveMem(); closeSheet();
+  addMsg('sys', memCount()? 'حفظت معلوماتك على تليفونك.' : 'الذاكرة فاضية.');
+});
+$('memClear').addEventListener('click', function(){
+  mem={name:'',work:'',goals:'',prefs:''};
+  try { localStorage.removeItem(MEM_KEY); } catch(e){}
+  fillMemFields(); closeSheet();
+  addMsg('sys','مسحت الذاكرة من على تليفونك.');
+});
+$('clearChat').addEventListener('click', function(){
+  chat.innerHTML='';
+  chat.appendChild(empty);
+  empty.style.display='block';
+  closeSheet();
+  if('speechSynthesis' in window){ try{ window.speechSynthesis.cancel(); }catch(e){} }
+});
+
+
+/* ---------- attachments ---------- */
+function humanSize(n){
+  if(n < 1024) return n + ' بايت';
+  if(n < 1048576) return Math.round(n/1024) + ' كيلو';
+  return (n/1048576).toFixed(1) + ' ميجا';
+}
+function addAttachment(file){
+  if(!file) return;
+  empty.style.display='none';
+  var wrap=document.createElement('div');
+  wrap.className='msg me';
+  var b=document.createElement('div');
+  b.className='bubble';
+  var box=document.createElement('div');
+  box.className='attach-msg';
+  if(file.type && file.type.indexOf('image/')===0){
+    var img=document.createElement('img');
+    img.src=URL.createObjectURL(file);
+    img.alt=file.name||'صورة';
+    box.appendChild(img);
+    var tag=document.createElement('span');
+    tag.className='attach-tag';
+    tag.textContent=(file.name||'صورة')+' · '+humanSize(file.size);
+    box.appendChild(tag);
+  } else {
+    var chip=document.createElement('div');
+    chip.className='filechip';
+    chip.innerHTML='<span>📄</span><span class="nm"></span><span class="sz"></span>';
+    chip.querySelector('.nm').textContent=file.name||'ملف';
+    chip.querySelector('.sz').textContent=humanSize(file.size);
+    box.appendChild(chip);
+  }
+  b.appendChild(box);
+  wrap.appendChild(b);
+  chat.appendChild(wrap);
+  scrollBottom();
+}
+function openAttach(){ $('attach').hidden=false; }
+function closeAttach(){ $('attach').hidden=true; }
+$('plusBtn').addEventListener('click', openAttach);
+$('closeAttach').addEventListener('click', closeAttach);
+$('attach').addEventListener('click', function(e){ if(e.target===$('attach')) closeAttach(); });
+$('attCam').addEventListener('click', function(){ closeAttach(); $('fileCam').click(); });
+$('attImg').addEventListener('click', function(){ closeAttach(); $('fileImg').click(); });
+$('attFile').addEventListener('click', function(){ closeAttach(); $('fileAny').click(); });
+['fileCam','fileImg','fileAny'].forEach(function(id){
+  $(id).addEventListener('change', function(){
+    var f=this.files && this.files[0];
+    if(f) addAttachment(f);
+    this.value='';
+  });
+});
+/* ---------- install ---------- */
+var deferredPrompt=null;
+window.addEventListener('beforeinstallprompt', function(e){
+  e.preventDefault(); deferredPrompt=e; installBtn.hidden=false;
+});
+installBtn.addEventListener('click', function(){
+  if(!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(function(){ deferredPrompt=null; installBtn.hidden=true; }, function(){ deferredPrompt=null; });
+});
+window.addEventListener('appinstalled', function(){ installBtn.hidden=true; });
+
+/* ---------- ticker ---------- */
+function tick(){
+  renderCountdown();
+  refreshSend();
+}
+
+/* ---------- service worker ---------- */
+if('serviceWorker' in navigator){
+  window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+}
+
+/* ---------- boot ---------- */
+loadLast(); loadMem(); fillMemFields();
+SEND_ICON = sendBtn.innerHTML;
+setMode('ask'); renderQuota(); autoGrow();
+setInterval(tick, 1000);
+if(!getToken()) showGate(1); else unlockApp();
+if(remaining()<=0) setStatus('خلص حدك النهاردة، جرب تاني بكرة.', true);
+})();
+</script>
+</body>
+</html>
