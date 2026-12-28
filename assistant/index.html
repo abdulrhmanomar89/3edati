@@ -92,6 +92,32 @@ textarea{
 }
 textarea::placeholder{color:#6f6b62}
 textarea:focus{border-color:#3a3b40}
+.plus{
+  width:46px;height:46px;border-radius:50%;border:1px dashed #3a3b40;background:transparent;
+  color:var(--gold);font-size:24px;line-height:1;display:grid;place-items:center;flex:0 0 auto;padding:0 0 3px;
+}
+.plus:active{background:var(--gold-soft)}
+.attachlist{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.att{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 14px;font-size:15px;text-align:start}
+.att .ico{font-size:19px;line-height:1}
+.attnote{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+.attach-msg{display:flex;flex-direction:column;gap:6px}
+.attach-msg img{max-width:190px;border-radius:12px;display:block}
+.filechip{display:flex;align-items:center;gap:8px;background:#101012;border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:13.5px;max-width:230px}
+.filechip .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.filechip .sz{color:var(--muted);font-size:12px}
+.attach-tag{font-size:11.5px;color:var(--muted)}
+.phrases{list-style:none;margin:0;padding:0;counter-reset:ph}
+.phrases li{counter-increment:ph;margin-bottom:8px}
+.phrases li button{
+  width:100%;display:flex;gap:10px;align-items:flex-start;text-align:start;
+  background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14.5px;
+}
+.phrases li button:before{
+  content:counter(ph);flex:0 0 22px;height:22px;border-radius:50%;background:var(--gold-soft);
+  color:var(--gold);font-size:12px;display:grid;place-items:center;margin-top:2px;
+}
+.phrases .none{color:var(--muted);font-size:14px;padding:6px 2px}
 .mic,.send{
   width:46px;height:46px;border-radius:50%;border:1px solid var(--line);
   background:var(--card);display:grid;place-items:center;flex:0 0 auto;padding:0;
@@ -150,11 +176,6 @@ textarea:focus{border-color:#3a3b40}
       <img src="icon-192.png" alt="">
       <h1>أهلاً، أنا Kemet</h1>
       <p>اسألني أي حاجة، أو الصق نص وأنا ألخصه.</p>
-      <div class="sugg">
-        <button type="button" data-mode="ask" data-fill="اكتب رسالة اعتذار قصيرة ومهذبة لمديري إني هتأخر بكرة الصبح">اكتب رسالة اعتذار لمديري</button>
-        <button type="button" data-mode="explain" data-fill="الفرق بين المخزون الفعلي والمتاح في SAP">اشرح لي حاجة في شغلي</button>
-        <button type="button" data-mode="fix" data-fill="I go to work by bus every day and I am agree with you">صحّح جملة إنجليزي</button>
-      </div>
     </div>
   </main>
 
@@ -166,6 +187,7 @@ textarea:focus{border-color:#3a3b40}
       <button type="button" class="chip" id="mExplain" data-mode="explain" aria-pressed="false">اشرح</button>
     </div>
     <div class="bar">
+      <button class="plus" id="plusBtn" aria-label="جمل جاهزة">+</button>
       <button class="mic" id="mic" aria-label="اتكلم">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
       </button>
@@ -216,6 +238,23 @@ textarea:focus{border-color:#3a3b40}
     </p>
   </div>
 </div>
+
+
+<div class="sheet" id="attach" hidden>
+  <div class="inner" role="dialog" aria-label="إرفاق">
+    <h2>إرفاق</h2>
+    <div class="attachlist">
+      <button type="button" class="att" id="attCam"><span class="ico">📷</span><span>الكاميرا</span></button>
+      <button type="button" class="att" id="attImg"><span class="ico">🖼️</span><span>الصور</span></button>
+      <button type="button" class="att" id="attFile"><span class="ico">📄</span><span>الملفات</span></button>
+    </div>
+    <div class="row"><button type="button" class="btn" id="closeAttach">اقفل</button></div>
+    <p class="attnote" id="attNote"></p>
+  </div>
+</div>
+<input type="file" id="fileCam" accept="image/*" capture="environment" hidden>
+<input type="file" id="fileImg" accept="image/*" hidden>
+<input type="file" id="fileAny" hidden>
 
 <script>
 (function(){
@@ -622,6 +661,59 @@ $('clearChat').addEventListener('click', function(){
   if('speechSynthesis' in window){ try{ window.speechSynthesis.cancel(); }catch(e){} }
 });
 
+
+/* ---------- attachments ---------- */
+function humanSize(n){
+  if(n < 1024) return n + ' بايت';
+  if(n < 1048576) return Math.round(n/1024) + ' كيلو';
+  return (n/1048576).toFixed(1) + ' ميجا';
+}
+function addAttachment(file){
+  if(!file) return;
+  empty.style.display='none';
+  var wrap=document.createElement('div');
+  wrap.className='msg me';
+  var b=document.createElement('div');
+  b.className='bubble';
+  var box=document.createElement('div');
+  box.className='attach-msg';
+  if(file.type && file.type.indexOf('image/')===0){
+    var img=document.createElement('img');
+    img.src=URL.createObjectURL(file);
+    img.alt=file.name||'صورة';
+    box.appendChild(img);
+    var tag=document.createElement('span');
+    tag.className='attach-tag';
+    tag.textContent=(file.name||'صورة')+' · '+humanSize(file.size);
+    box.appendChild(tag);
+  } else {
+    var chip=document.createElement('div');
+    chip.className='filechip';
+    chip.innerHTML='<span>📄</span><span class="nm"></span><span class="sz"></span>';
+    chip.querySelector('.nm').textContent=file.name||'ملف';
+    chip.querySelector('.sz').textContent=humanSize(file.size);
+    box.appendChild(chip);
+  }
+  b.appendChild(box);
+  wrap.appendChild(b);
+  chat.appendChild(wrap);
+  scrollBottom();
+}
+function openAttach(){ $('attach').hidden=false; }
+function closeAttach(){ $('attach').hidden=true; }
+$('plusBtn').addEventListener('click', openAttach);
+$('closeAttach').addEventListener('click', closeAttach);
+$('attach').addEventListener('click', function(e){ if(e.target===$('attach')) closeAttach(); });
+$('attCam').addEventListener('click', function(){ closeAttach(); $('fileCam').click(); });
+$('attImg').addEventListener('click', function(){ closeAttach(); $('fileImg').click(); });
+$('attFile').addEventListener('click', function(){ closeAttach(); $('fileAny').click(); });
+['fileCam','fileImg','fileAny'].forEach(function(id){
+  $(id).addEventListener('change', function(){
+    var f=this.files && this.files[0];
+    if(f) addAttachment(f);
+    this.value='';
+  });
+});
 /* ---------- install ---------- */
 var deferredPrompt=null;
 window.addEventListener('beforeinstallprompt', function(e){
