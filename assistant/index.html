@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>مساعد عدتي | اسأل أو لخّص بالصوت</title>
+<title>Egy AI | مساعدك الصوتي</title>
 <meta name="description" content="مساعد صوتي مجاني على المتصفح: اسأل أي سؤال أو الصق نص واطلب تلخيصه، ويجاوبك كتابة وصوت. بدون تسجيل وبدون تطبيق.">
 <meta name="theme-color" content="#0f3d3e">
 <link rel="manifest" href="manifest.webmanifest">
@@ -31,6 +31,20 @@ h1{font-size:26px;line-height:1.4;margin:0 0 8px}
 .seg{display:flex;background:#e9e4da;border-radius:14px;padding:4px;gap:4px;margin-bottom:14px}
 .seg button{flex:1;border:0;background:transparent;padding:11px 8px;border-radius:11px;font:inherit;font-weight:700;color:var(--muted);cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--card);color:var(--brand);box-shadow:0 1px 2px rgba(18,33,31,.12)}
+.seg.modes{flex-wrap:wrap}
+.seg.modes button{flex:1 1 44%;min-width:118px;font-size:16px}
+.mem{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0 16px}
+.mem summary{cursor:pointer;padding:14px 0;font-weight:700;color:var(--brand);list-style:none}
+.mem summary::-webkit-details-marker{display:none}
+.mem summary:before{content:"▸ ";color:var(--muted)}
+.mem[open] summary:before{content:"▾ "}
+.memCount{font-weight:400;font-size:13px;color:var(--muted);margin-inline-start:8px}
+.memNote{font-size:13px;color:var(--muted);margin:0 0 10px}
+.mem label{display:block;font-size:14px;color:var(--muted);margin-bottom:10px}
+.mem input{display:block;width:100%;margin-top:4px;border:1px solid var(--line);border-radius:11px;padding:10px 12px;font:inherit;color:var(--ink);background:#fff}
+.memActions{display:flex;gap:8px;padding:0 0 16px}
+.memActions button{flex:0 0 auto}
+.danger{color:var(--danger);border-color:#e6c9c5}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
 textarea{width:100%;min-height:120px;resize:vertical;border:0;background:transparent;font:inherit;color:inherit;padding:6px;outline:none;line-height:1.7}
 textarea::placeholder{color:#9aa6a3}
@@ -73,7 +87,7 @@ footer.site a{color:var(--brand-2)}
 </head>
 <body>
 <header class="site"><div class="wrap">
-  <a class="brand" href="../">عدتي<small>المساعد الصوتي</small></a>
+  <a class="brand" href="../">Egy AI<small>مساعد صوتي</small></a>
   <a class="back" href="../">كل الأدوات ←</a>
 </div></header>
 
@@ -81,9 +95,11 @@ footer.site a{color:var(--brand-2)}
   <h1>اسأل أي حاجة، أو الصق نص وخلّيه يلخّصه</h1>
   <p class="lede">اكتب أو اتكلم، والمساعد يرد عليك كتابة وصوت. مجاني، وبدون تسجيل.</p>
 
-  <div class="seg" role="group" aria-label="نوع الطلب">
-    <button id="tabAsk" aria-pressed="true">سؤال</button>
-    <button id="tabSum" aria-pressed="false">تلخيص نص</button>
+  <div class="seg modes" role="group" aria-label="نوع الطلب">
+    <button type="button" id="modeAsk" aria-pressed="true">سؤال</button>
+    <button type="button" id="modeSum" aria-pressed="false">لخّص نص</button>
+    <button type="button" id="modeExplain" aria-pressed="false">اشرح لي</button>
+    <button type="button" id="modeFix" aria-pressed="false">صحّح إنجليزي</button>
   </div>
 
   <div class="panel">
@@ -133,14 +149,28 @@ footer.site a{color:var(--brand-2)}
   </div>
 
   <div class="chips">
-    <button type="button" data-fill="اكتب رسالة اعتذار قصيرة ومهذبة لمديري إني هتأخر بكرة الصبح">رسالة اعتذار</button>
-    <button type="button" data-fill="اشرح الفرق بين المخزون الفعلي والمتاح في SAP ببساطة">سؤال عن SAP</button>
+    <button type="button" data-fill="اكتب رسالة اعتذار قصيرة ومهذبة لمديري إني هتأخر بكرة الصبح" data-mode="ask">رسالة اعتذار</button>
+    <button type="button" data-fill="الفرق بين المخزون الفعلي والمتاح في SAP" data-mode="explain">اشرح لي SAP</button>
+    <button type="button" data-fill="I go to work by bus every day and I am agree with you" data-mode="fix">جرّب تصحيح إنجليزي</button>
   </div>
 
-  <div class="install" id="installBox"><button class="ghost" id="installBtn">📲 ثبّت المساعد على شاشة التليفون</button></div>
+  <details class="mem" id="memBox">
+    <summary>🧠 ذاكرتي <span class="memCount" id="memCount">فاضية</span></summary>
+    <p class="memNote">المعلومات دي بتتخزن على تليفونك بس. مفيش حساب ولا سيرفر، وتقدر تمسحها في أي وقت.</p>
+    <label>اسمي<input id="memName" type="text" maxlength="60" placeholder="مثال: عبد الرحمن"></label>
+    <label>شغلي<input id="memWork" type="text" maxlength="120" placeholder="مثال: مسؤول مخزون في مصنع"></label>
+    <label>أهدافي<input id="memGoals" type="text" maxlength="160" placeholder="مثال: أتعلم SAP وأحسن إنجليزي"></label>
+    <label>تفضيلاتي<input id="memPrefs" type="text" maxlength="160" placeholder="مثال: ردود قصيرة، أمثلة من الشغل"></label>
+    <div class="memActions">
+      <button type="button" class="ghost" id="memSave">احفظ</button>
+      <button type="button" class="ghost danger" id="memClear">امسح الذاكرة</button>
+    </div>
+  </details>
+
+  <div class="install" id="installBox"><button class="ghost" id="installBtn">📲 ثبّت Egy AI على شاشة التليفون</button></div>
 
   <div class="note">
-    <b>قبل ما تستخدمه:</b> اللي بتكتبه بيتبعت لخدمة ذكاء اصطناعي مجانية على الإنترنت (Pollinations) علشان تجاوبك، ومش بيتخزن عندنا. الكلام اللي بتقوله بيتحول لنص بخدمة المتصفح. متكتبش بيانات شخصية أو كلمات مرور. الخدمة المجانية بتسمح بعدد محدود من الأسئلة، فلو ردّت إنها مشغولة استنى دقيقة وجرب تاني.
+    <b>قبل ما تستخدمه:</b> اللي بتكتبه بيتبعت لخدمة ذكاء اصطناعي مجانية على الإنترنت (Pollinations) علشان تجاوبك، ومش بيتخزن عندنا. الكلام اللي بتقوله بيتحول لنص بخدمة المتصفح. متكتبش كلمات مرور ولا بيانات حساسة. الخدمة المجانية بتسمح بعدد محدود من الأسئلة، فلو ردّت إنها مشغولة استنى دقيقة وجرب تاني. ذاكرتك بتتخزن على تليفونك بس، وبتتبعت مع سؤالك علشان المساعد يستخدمها.
   </div>
 </div></main>
 
@@ -157,22 +187,89 @@ var API_OPENAI = 'https://text.pollinations.ai/openai';
 var API_PLAIN = 'https://text.pollinations.ai/';
 var KEY_USED = '3edati.assistant.used.';
 var KEY_LAST = '3edati.assistant.last';
+var MEM_KEY = '3edati.assistant.memory';
 
-var SYSTEM = [
-'انت «مساعد عدتي»، مساعد عربي بسيط ومفيد جوه صفحة ويب مجانية.',
-'رد بنفس لغة المستخدم: عربي بسيط أو مصري لو كتب بالعامية، أو إنجليزي لو كتب بالإنجليزي.',
-'خلي الرد قصير ومركز. لو الموضوع محتاج، رتبه في نقاط قصيرة.',
+var BASE_SYSTEM = [
+'انت «Egy AI»، مساعد شخصي بسيط وودود جوه صفحة ويب مجانية.',
+'اتكلم مصري زي الصاحب: قريب وبسيط، من غير فصحى متكلفة، ومن غير كلام روبوت.',
+'ردودك قصيرة ومركزة. لو محتاج تفاصيل، رتبها نقاط قصيرة.',
+'لو المستخدم كتب بالإنجليزي، رد بالإنجليزي بس خليك بسيط وودود.',
 'لو الطلب مش واضح، اسأل سؤال توضيحي واحد قصير.',
-'متطلبش من المستخدم بيانات شخصية ولا كلمات مرور ولا أرقام بطاقات.',
-'لو الطلب غير قانوني أو مؤذي، اعتذر في سطر واحد وقترح بديل مفيد.',
-'متقولش انك موديل معين ولا تذكر شركات. انت مساعد صفحة عدتي.'
-].join(' ');
+'متطلبش من المستخدم كلمات مرور ولا أرقام بطاقات ولا أي بيانات حساسة.',
+'لو الطلب غير قانوني أو مؤذي، اعتذر في سطر وقترح بديل مفيد.',
+'متقولش انك موديل معين ولا تذكر شركات. انت مساعد تطبيق Egy AI.'
+];
+
+var MODES = {
+  ask:     { ph:'اكتب سؤالك هنا...', hint:'أي سؤال: شرح، حساب، رسالة، ترجمة، فكرة.' },
+  sum:     { ph:'الصق النص اللي عايز تلخصه هنا...', hint:'الصق نص طويل، والملخص هيطلع نقاط قصيرة.' },
+  explain: { ph:'اكتب الحاجة اللي عايز تفهمها...', hint:'هيشرحها بالعامية المصرية، بمثال قريب من حياتك.' },
+  fix:     { ph:'اكتب جملتك بالإنجليزي زي ما هي، حتى لو فيها أخطاء...', hint:'هيصحح الأخطاء، ويشرحها بالعربي، ويكتب النسخة الصح.' }
+};
+
+/* ---------- memory (on this phone only) ---------- */
+var mem = { name:'', work:'', goals:'', prefs:'' };
+
+function loadMem(){
+  try {
+    var raw = localStorage.getItem(MEM_KEY);
+    if(!raw) return;
+    var o = JSON.parse(raw) || {};
+    mem.name = String(o.name || '').slice(0,60);
+    mem.work = String(o.work || '').slice(0,120);
+    mem.goals = String(o.goals || '').slice(0,160);
+    mem.prefs = String(o.prefs || '').slice(0,160);
+  } catch(e){}
+}
+function memCount(){
+  var n = 0;
+  if(mem.name) n++; if(mem.work) n++; if(mem.goals) n++; if(mem.prefs) n++;
+  return n;
+}
+function saveMem(){
+  try {
+    if(memCount() === 0){ localStorage.removeItem(MEM_KEY); }
+    else { localStorage.setItem(MEM_KEY, JSON.stringify(mem)); }
+  } catch(e){}
+}
+function renderMem(){
+  var el = $('memCount');
+  if(el){
+    var n = memCount();
+    el.textContent = n === 0 ? 'فاضية' : (n === 1 ? 'معلومة واحدة' : (n === 2 ? 'معلومتين' : n + ' معلومات'));
+  }
+}
+function buildSystem(){
+  var parts = BASE_SYSTEM.slice();
+  var known = [];
+  if(mem.name) known.push('اسمه: ' + mem.name);
+  if(mem.work) known.push('شغله: ' + mem.work);
+  if(mem.goals) known.push('أهدافه: ' + mem.goals);
+  if(mem.prefs) known.push('تفضيلاته: ' + mem.prefs);
+  if(known.length){
+    parts.push('هو كتب الحاجات دي عن نفسه وحفظها على تليفونه: ' + known.join(' | ') + '. استخدمها لو ليها علاقة بالسؤال، من غير ما تكررها كل مرة ومن غير ما تسأله عنها تاني.');
+  }
+  return parts.join(' ');
+}
+
+function buildPrompt(m, text){
+  if(m === 'sum'){
+    return 'لخّص النص ده بنفس لغته، في نقاط قصيرة وواضحة، واذكر أهم الأرقام والتواريخ لو موجودة. متضيفش معلومات من عندك.\n\nالنص:\n' + text;
+  }
+  if(m === 'explain'){
+    return 'اشرح الحاجة دي ببساطة وبالعامية المصرية، كأنك بتشرح لصاحبك. ادّي مثال قريب من الشغل والحياة اليومية، وفسر أي مصطلح إنجليزي في سطر.\n\nالحاجة اللي عايز أفهمها:\n' + text;
+  }
+  if(m === 'fix'){
+    return 'النص ده إنجليزي مكتوب لواحد بيتعلم إنجليزي. صحّح الأخطاء، واشرح كل خطأ في سطر بالعربي (إيه الغلط وإيه الصح)، وبعدين اكتب النسخة الصح كاملة. متغيّرش المعنى.\n\nالنص:\n' + text;
+  }
+  return text;
+}
 
 function $(id){ return document.getElementById(id); }
 var input=$('input'), sendBtn=$('send'), micBtn=$('mic'), statusEl=$('status'),
     answer=$('answer'), answerBody=$('answerBody'), quota=$('quota'), count=$('count'),
     modeHint=$('modeHint'), langSel=$('lang'), ttsChk=$('tts'),
-    tabAsk=$('tabAsk'), tabSum=$('tabSum'),
+    modeAsk=$('modeAsk'), modeSum=$('modeSum'), modeExplain=$('modeExplain'), modeFix=$('modeFix'),
     installBox=$('installBox'), installBtn=$('installBtn');
 
 var mode='ask', busy=false, listening=false, rec=null, lastTs=0, tickTimer=null;
@@ -208,17 +305,17 @@ function refreshSend(){
 }
 function updateCount(){
   var n = input.value.length;
-  count.textContent = mode === 'sum' ? (n + ' / ' + MAX_CHARS + ' حرف') : '';
+  count.textContent = (mode === 'sum' || mode === 'fix' || mode === 'explain') ? (n + ' / ' + MAX_CHARS + ' حرف') : '';
 }
 function setMode(m){
+  if(!MODES[m]) m = 'ask';
   mode = m;
-  var isSum = m === 'sum';
-  tabAsk.setAttribute('aria-pressed', String(!isSum));
-  tabSum.setAttribute('aria-pressed', String(isSum));
-  input.placeholder = isSum ? 'الصق النص اللي عايز تلخصه هنا...' : 'اكتب سؤالك هنا...';
-  modeHint.textContent = isSum
-    ? 'الصق نص طويل، والملخص هيطلع نقاط قصيرة.'
-    : 'أي سؤال: شرح، حساب، رسالة، ترجمة، فكرة.';
+  modeAsk.setAttribute('aria-pressed', String(m === 'ask'));
+  modeSum.setAttribute('aria-pressed', String(m === 'sum'));
+  modeExplain.setAttribute('aria-pressed', String(m === 'explain'));
+  modeFix.setAttribute('aria-pressed', String(m === 'fix'));
+  input.placeholder = MODES[m].ph;
+  modeHint.textContent = MODES[m].hint;
   updateCount();
   input.focus();
 }
@@ -463,18 +560,21 @@ function doSend(){
     setStatus('النص قصير قوي على التلخيص. الصق نص أطول شوية.', true);
     return;
   }
+  if(mode === 'fix' && text.length < 8){
+    setStatus('اكتب جملتك بالإنجليزي الأول (٨ حروف على الأقل).', true);
+    return;
+  }
+  if(mode === 'explain' && text.length < 4){
+    setStatus('اكتب الحاجة اللي عايز تفهمها الأول.', true);
+    return;
+  }
   if(text.length > MAX_CHARS){
     setStatus('النص أطول من ' + MAX_CHARS + ' حرف. قصّره شوية.', true);
     return;
   }
 
-  var msgs = [{ role:'system', content:SYSTEM }];
-  if(mode === 'sum'){
-    msgs.push({ role:'user', content:
-      'لخّص النص ده بنفس لغته، في نقاط قصيرة وواضحة، واذكر أهم الأرقام والتواريخ لو موجودة. متضيفش معلومات من عندك.\n\nالنص:\n' + text });
-  } else {
-    msgs.push({ role:'user', content:text });
-  }
+  var msgs = [{ role:'system', content:buildSystem() }];
+  msgs.push({ role:'user', content:buildPrompt(mode, text) });
 
   busy = true; refreshSend();
   sendBtn.textContent = 'بيجاوب...';
@@ -508,17 +608,46 @@ input.addEventListener('keydown', function(e){
   if(e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); doSend(); }
 });
 
-/* ---------- tabs / chips ---------- */
-tabAsk.addEventListener('click', function(){ setMode('ask'); });
-tabSum.addEventListener('click', function(){ setMode('sum'); });
+/* ---------- modes / chips / memory ---------- */
+modeAsk.addEventListener('click', function(){ setMode('ask'); });
+modeSum.addEventListener('click', function(){ setMode('sum'); });
+modeExplain.addEventListener('click', function(){ setMode('explain'); });
+modeFix.addEventListener('click', function(){ setMode('fix'); });
 Array.prototype.forEach.call(document.querySelectorAll('.chips button'), function(b){
   b.addEventListener('click', function(){
-    setMode('ask');
+    setMode(b.getAttribute('data-mode') || 'ask');
     input.value = b.getAttribute('data-fill') || '';
     updateCount();
     input.focus();
   });
 });
+
+function fillMemFields(){
+  if($('memName')) $('memName').value = mem.name;
+  if($('memWork')) $('memWork').value = mem.work;
+  if($('memGoals')) $('memGoals').value = mem.goals;
+  if($('memPrefs')) $('memPrefs').value = mem.prefs;
+}
+if($('memSave')){
+  $('memSave').addEventListener('click', function(){
+    mem.name = ($('memName').value || '').trim().slice(0,60);
+    mem.work = ($('memWork').value || '').trim().slice(0,120);
+    mem.goals = ($('memGoals').value || '').trim().slice(0,160);
+    mem.prefs = ($('memPrefs').value || '').trim().slice(0,160);
+    saveMem();
+    renderMem();
+    setStatus(memCount() ? 'الذاكرة اتحفظت على تليفونك.' : 'الذاكرة فاضية.');
+  });
+}
+if($('memClear')){
+  $('memClear').addEventListener('click', function(){
+    mem = { name:'', work:'', goals:'', prefs:'' };
+    try { localStorage.removeItem(MEM_KEY); } catch(e){}
+    fillMemFields();
+    renderMem();
+    setStatus('الذاكرة اتمسحت من على تليفونك.');
+  });
+}
 
 /* ---------- cooldown ticker ---------- */
 function tick(){
@@ -561,6 +690,9 @@ if('serviceWorker' in navigator){
 
 /* ---------- boot ---------- */
 loadLast();
+loadMem();
+fillMemFields();
+renderMem();
 setMode('ask');
 renderQuota();
 tick();
