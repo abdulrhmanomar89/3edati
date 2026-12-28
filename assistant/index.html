@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Egy AI | مساعدك الصوتي</title>
+<title>Kemet | مساعدك الصوتي</title>
 <meta name="description" content="مساعد صوتي مجاني على المتصفح: اسأل أي سؤال أو الصق نص واطلب تلخيصه، ويجاوبك كتابة وصوت. بدون تسجيل وبدون تطبيق.">
 <meta name="theme-color" content="#0f3d3e">
 <link rel="manifest" href="manifest.webmanifest">
@@ -87,7 +87,7 @@ footer.site a{color:var(--brand-2)}
 </head>
 <body>
 <header class="site"><div class="wrap">
-  <a class="brand" href="../">Egy AI<small>مساعد صوتي</small></a>
+  <a class="brand" href="../">Kemet<small>مساعد صوتي</small></a>
   <a class="back" href="../">كل الأدوات ←</a>
 </div></header>
 
@@ -167,7 +167,7 @@ footer.site a{color:var(--brand-2)}
     </div>
   </details>
 
-  <div class="install" id="installBox"><button class="ghost" id="installBtn">📲 ثبّت Egy AI على شاشة التليفون</button></div>
+  <div class="install" id="installBox"><button class="ghost" id="installBtn">📲 ثبّت Kemet على شاشة التليفون</button></div>
 
   <div class="note">
     <b>قبل ما تستخدمه:</b> اللي بتكتبه بيتبعت لخدمة ذكاء اصطناعي مجانية على الإنترنت (Pollinations) علشان تجاوبك، ومش بيتخزن عندنا. الكلام اللي بتقوله بيتحول لنص بخدمة المتصفح. متكتبش كلمات مرور ولا بيانات حساسة. الخدمة المجانية بتسمح بعدد محدود من الأسئلة، فلو ردّت إنها مشغولة استنى دقيقة وجرب تاني. ذاكرتك بتتخزن على تليفونك بس، وبتتبعت مع سؤالك علشان المساعد يستخدمها.
@@ -190,7 +190,7 @@ var KEY_LAST = '3edati.assistant.last';
 var MEM_KEY = '3edati.assistant.memory';
 
 var BASE_SYSTEM = [
-'انت «Egy AI»، مساعد مصري بسيط وودود.',
+'انت «Kemet»، مساعد مصري بسيط وودود.',
 'اتكلم عامية مصرية زي الصاحب، من غير فصحى متكلفة ومن غير كلام روبوت.',
 'ردودك قصيرة: سطرين أو ثلاثة، إلا لو الطلب محتاج تفاصيل فأرقام أو نقاط قصيرة.',
 'لو المستخدم كتب بالإنجليزي، رد بالإنجليزي بس خليك بسيط.',
@@ -503,7 +503,7 @@ function postJSON(url, payload, ms){
 function callAI(messages){
   var budget = 450;
   try { if(globalThis.__askBudget) budget = globalThis.__askBudget; } catch(e){}
-  var payload = { model:'openai-fast', messages:messages, max_tokens:budget };
+  var payload = { model:'openai-fast', messages:messages, max_tokens:budget, temperature:0.35 };
   var first = null;
   return postJSON(API_OPENAI, payload, 75000).then(function(r1){
     first = r1;
@@ -520,7 +520,7 @@ function callAI(messages){
     }
     throw new Error('first-failed');
   }).catch(function(){
-    return postJSON(API_PLAIN, { model:'openai-fast', messages:messages }, 75000).then(function(r2){
+    return postJSON(API_PLAIN, { model:'openai-fast', messages:messages, temperature:0.35 }, 75000).then(function(r2){
       if(r2.ok && r2.text.trim()) return r2.text.trim();
       var err = new Error('api');
       err.status = (r2 && r2.status) || (first && first.status) || 0;
