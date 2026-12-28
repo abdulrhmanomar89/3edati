@@ -1,7 +1,7 @@
 {
-  "name": "مساعد عدتي",
-  "short_name": "مساعد عدتي",
-  "description": "اسأل أي سؤال أو الصق نص واطلب تلخيصه، ويجاوبك كتابة وصوت. مجاني وبدون تسجيل.",
+  "name": "Egy AI",
+  "short_name": "Egy AI",
+  "description": "مساعد صوتي عربي: اسأل أو اتكلم، ولخّص أو صحّح إنجليزي، ويرد عليك كتابة وصوت. مجاني وبدون تسجيل.",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
@@ -11,8 +11,23 @@
   "background_color": "#f6f4ef",
   "theme_color": "#0f3d3e",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
