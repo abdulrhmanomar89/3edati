@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مساعد عدتي | اسأل أو لخّص بالصوت</title>
+<meta name="description" content="مساعد صوتي مجاني على المتصفح: اسأل أي سؤال أو الصق نص واطلب تلخيصه، ويجاوبك كتابة وصوت. بدون تسجيل وبدون تطبيق.">
+<meta name="theme-color" content="#0f3d3e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+ --ink:#12211f; --muted:#5a6b68; --bg:#f6f4ef; --card:#ffffff;
+ --brand:#0f3d3e; --brand-2:#12615f; --accent:#c8963e; --line:#e2ded4;
+ --danger:#a5342a;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.75;font-size:17px}
+a{color:var(--brand-2)}
+.wrap{max-width:720px;margin:0 auto;padding:0 18px}
+header.site{background:var(--brand);color:#f4f1ea;padding:14px 0;position:sticky;top:0;z-index:5}
+header.site .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-size:22px;font-weight:800;color:#f4f1ea;text-decoration:none;letter-spacing:.5px}
+.brand small{font-weight:400;font-size:13px;opacity:.8;margin-inline-start:8px}
+header.site .back{color:#f4f1ea;font-size:14px;text-decoration:none;opacity:.9;white-space:nowrap}
+main{padding:26px 0 40px}
+h1{font-size:26px;line-height:1.4;margin:0 0 8px}
+.lede{font-size:16px;color:var(--muted);margin:0 0 20px}
+.seg{display:flex;background:#e9e4da;border-radius:14px;padding:4px;gap:4px;margin-bottom:14px}
+.seg button{flex:1;border:0;background:transparent;padding:11px 8px;border-radius:11px;font:inherit;font-weight:700;color:var(--muted);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--brand);box-shadow:0 1px 2px rgba(18,33,31,.12)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+textarea{width:100%;min-height:120px;resize:vertical;border:0;background:transparent;font:inherit;color:inherit;padding:6px;outline:none;line-height:1.7}
+textarea::placeholder{color:#9aa6a3}
+.hint{font-size:13px;color:var(--muted);display:flex;justify-content:space-between;gap:10px;padding:0 6px}
+.controls{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer}
+.mic{width:58px;height:58px;border-radius:50%;border:0;background:var(--brand);color:#fff;display:grid;place-items:center;flex:0 0 auto;box-shadow:0 2px 6px rgba(15,61,62,.25);padding:0}
+.mic svg{width:26px;height:26px}
+.mic.rec{background:var(--danger);animation:pulse 1.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(165,52,42,.45)}70%{box-shadow:0 0 0 14px rgba(165,52,42,0)}100%{box-shadow:0 0 0 0 rgba(165,52,42,0)}}
+.mic[disabled]{opacity:.45;cursor:not-allowed}
+select{border:1px solid var(--line);background:#fff;border-radius:11px;padding:10px 8px;font:inherit;color:var(--ink)}
+.send{flex:1;min-width:140px;border:0;border-radius:12px;background:var(--brand-2);color:#fff;font-weight:800;padding:14px 18px;font-size:17px}
+.send[disabled]{opacity:.55;cursor:not-allowed}
+.ghost{border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px 15px;color:var(--brand);font-weight:700}
+.status{font-size:14px;color:var(--muted);margin:12px 2px 0;min-height:24px}
+.status.err{color:var(--danger)}
+.answer{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:none}
+.answer.show{display:block}
+.answer h2{font-size:15px;color:var(--muted);margin:0 0 8px;font-weight:700}
+.answer .body{white-space:pre-wrap;overflow-wrap:anywhere}
+.answer .tools{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.tools button{border:1px solid var(--line);background:#fff;border-radius:11px;padding:9px 13px;color:var(--brand);font-weight:700;font-size:15px}
+.row{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:14px}
+.switch{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--muted)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chips button{border:1px dashed var(--line);background:transparent;border-radius:999px;padding:7px 12px;font-size:14px;color:var(--muted)}
+.install{margin-top:18px;display:none}
+.install.show{display:block}
+.note{background:#fbf7ee;border:1px solid #eadfc6;border-radius:14px;padding:14px 16px;margin-top:22px;font-size:14px;color:#5b4a2a}
+.note b{color:#3f331a}
+footer.site{border-top:1px solid var(--line);padding:18px 0 40px;color:var(--muted);font-size:14px}
+footer.site a{color:var(--brand-2)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:420px){h1{font-size:23px}.mic{width:54px;height:54px}}
+</style>
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a class="brand" href="../">عدتي<small>المساعد الصوتي</small></a>
+  <a class="back" href="../">كل الأدوات ←</a>
+</div></header>
+
+<main><div class="wrap">
+  <h1>اسأل أي حاجة، أو الصق نص وخلّيه يلخّصه</h1>
+  <p class="lede">اكتب أو اتكلم، والمساعد يرد عليك كتابة وصوت. مجاني، وبدون تسجيل.</p>
+
+  <div class="seg" role="group" aria-label="نوع الطلب">
+    <button id="tabAsk" aria-pressed="true">سؤال</button>
+    <button id="tabSum" aria-pressed="false">تلخيص نص</button>
+  </div>
+
+  <div class="panel">
+    <label class="sr" for="input">طلبك</label>
+    <textarea id="input" maxlength="12000" placeholder="اكتب سؤالك هنا..."></textarea>
+    <div class="hint"><span id="modeHint">أي سؤال: شرح، حساب، رسالة، ترجمة، فكرة.</span><span id="count"></span></div>
+    <div class="controls">
+      <button class="mic" id="mic" title="اتكلم" aria-label="اتكلم">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+      </button>
+      <select id="lang" aria-label="لغة الكلام">
+        <option value="ar-EG">عربي</option>
+        <option value="en-US">English</option>
+      </select>
+      <button class="send" id="send">ابعت</button>
+    </div>
+  </div>
+
+  <div class="status" id="status" role="status" aria-live="polite"></div>
+
+  <div class="answer" id="answer">
+    <h2>الرد</h2>
+    <div class="body" id="answerBody"></div>
+    <div class="tools">
+      <button id="speak">🔊 اسمع الرد</button>
+      <button id="copy">📋 انسخ</button>
+      <button id="clear">🗑 امسح</button>
+    </div>
+  </div>
+
+  <div class="row">
+    <label class="switch"><input type="checkbox" id="tts" checked> نطق الردود تلقائي</label>
+    <span class="switch" id="quota"></span>
+  </div>
+
+  <div class="chips">
+    <button type="button" data-fill="اكتب رسالة اعتذار قصيرة ومهذبة لمديري إني هتأخر بكرة الصبح">رسالة اعتذار</button>
+    <button type="button" data-fill="اشرح الفرق بين المخزون الفعلي والمتاح في SAP ببساطة">سؤال عن SAP</button>
+  </div>
+
+  <div class="install" id="installBox"><button class="ghost" id="installBtn">📲 ثبّت المساعد على شاشة التليفون</button></div>
+
+  <div class="note">
+    <b>قبل ما تستخدمه:</b> اللي بتكتبه بيتبعت لخدمة ذكاء اصطناعي مجانية على الإنترنت (Pollinations) علشان تجاوبك، ومش بيتخزن عندنا. الكلام اللي بتقوله بيتحول لنص بخدمة المتصفح. متكتبش بيانات شخصية أو كلمات مرور. الخدمة المجانية بتسمح بعدد محدود من الأسئلة، فلو ردّت إنها مشغولة استنى دقيقة وجرب تاني.
+  </div>
+</div></main>
+
+<footer class="site"><div class="wrap">عدتي — أدوات مجانية، بدون تسجيل. <a href="../">ارجع لكل الأدوات</a></div></footer>
+
+<script>
+(function(){
+'use strict';
+
+var DAILY_LIMIT = 15;
+var GAP_MS = 45000;
+var MAX_CHARS = 12000;
+var API_OPENAI = 'https://text.pollinations.ai/openai';
+var API_PLAIN = 'https://text.pollinations.ai/';
+var KEY_USED = '3edati.assistant.used.';
+var KEY_LAST = '3edati.assistant.last';
+
+var SYSTEM = [
+'انت «مساعد عدتي»، مساعد عربي بسيط ومفيد جوه صفحة ويب مجانية.',
+'رد بنفس لغة المستخدم: عربي بسيط أو مصري لو كتب بالعامية، أو إنجليزي لو كتب بالإنجليزي.',
+'خلي الرد قصير ومركز. لو الموضوع محتاج، رتبه في نقاط قصيرة.',
+'لو الطلب مش واضح، اسأل سؤال توضيحي واحد قصير.',
+'متطلبش من المستخدم بيانات شخصية ولا كلمات مرور ولا أرقام بطاقات.',
+'لو الطلب غير قانوني أو مؤذي، اعتذر في سطر واحد وقترح بديل مفيد.',
+'متقولش انك موديل معين ولا تذكر شركات. انت مساعد صفحة عدتي.'
+].join(' ');
+
+function $(id){ return document.getElementById(id); }
+var input=$('input'), sendBtn=$('send'), micBtn=$('mic'), statusEl=$('status'),
+    answer=$('answer'), answerBody=$('answerBody'), quota=$('quota'), count=$('count'),
+    modeHint=$('modeHint'), langSel=$('lang'), ttsChk=$('tts'),
+    tabAsk=$('tabAsk'), tabSum=$('tabSum'),
+    installBox=$('installBox'), installBtn=$('installBtn');
+
+var mode='ask', busy=false, listening=false, rec=null, lastTs=0, tickTimer=null;
+
+/* ---------- storage ---------- */
+function dayKey(){
+  var d=new Date();
+  return KEY_USED + d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate();
+}
+function getUsed(){
+  try { return parseInt(localStorage.getItem(dayKey())||'0',10) || 0; } catch(e){ return 0; }
+}
+function setUsed(n){ try { localStorage.setItem(dayKey(), String(n)); } catch(e){} }
+function remaining(){ return Math.max(0, DAILY_LIMIT - getUsed()); }
+function loadLast(){
+  try { lastTs = parseInt(localStorage.getItem(KEY_LAST)||'0',10) || 0; } catch(e){ lastTs = 0; }
+}
+function saveLast(){ try { localStorage.setItem(KEY_LAST, String(lastTs)); } catch(e){} }
+function gapLeft(){ return Math.max(0, GAP_MS - (Date.now() - lastTs)); }
+
+/* ---------- ui ---------- */
+function setStatus(msg, isErr){
+  statusEl.textContent = msg || '';
+  statusEl.className = 'status' + (isErr ? ' err' : '');
+}
+function renderQuota(){
+  quota.textContent = 'فاضل لك ' + remaining() + ' من ' + DAILY_LIMIT + ' النهاردة';
+  refreshSend();
+}
+function refreshSend(){
+  var blocked = busy || remaining() <= 0 || gapLeft() > 0 || listening;
+  sendBtn.disabled = blocked;
+}
+function updateCount(){
+  var n = input.value.length;
+  count.textContent = mode === 'sum' ? (n + ' / ' + MAX_CHARS + ' حرف') : '';
+}
+function setMode(m){
+  mode = m;
+  var isSum = m === 'sum';
+  tabAsk.setAttribute('aria-pressed', String(!isSum));
+  tabSum.setAttribute('aria-pressed', String(isSum));
+  input.placeholder = isSum ? 'الصق النص اللي عايز تلخصه هنا...' : 'اكتب سؤالك هنا...';
+  modeHint.textContent = isSum
+    ? 'الصق نص طويل، والملخص هيطلع نقاط قصيرة.'
+    : 'أي سؤال: شرح، حساب، رسالة، ترجمة، فكرة.';
+  updateCount();
+  input.focus();
+}
+
+/* ---------- speech output ---------- */
+var voices = [];
+function loadVoices(){
+  if(!('speechSynthesis' in window)) return;
+  try { voices = window.speechSynthesis.getVoices() || []; } catch(e){ voices = []; }
+}
+function pickVoice(lang){
+  var base = lang.slice(0,2).toLowerCase();
+  for(var i=0;i<voices.length;i++){
+    var v = voices[i];
+    if(v.lang && v.lang.toLowerCase().indexOf(base) === 0) return v;
+  }
+  return null;
+}
+function plain(text){
+  return String(text || '')
+    .replace(/```[\s\S]*?```/g,' ')
+    .replace(/[*_#>`]/g,'')
+    .replace(/\s+/g,' ')
+    .trim();
+}
+function speak(text){
+  if(!('speechSynthesis' in window)) return;
+  var t = plain(text);
+  if(!t) return;
+  if(t.length > 1200) t = t.slice(0,1200) + ' ...';
+  try { window.speechSynthesis.cancel(); } catch(e){}
+  var u = new SpeechSynthesisUtterance(t);
+  var isArabic = /[\u0600-\u06FF]/.test(t);
+  u.lang = isArabic ? 'ar-EG' : 'en-US';
+  var v = pickVoice(u.lang);
+  if(v) u.voice = v;
+  u.rate = 1;
+  try { window.speechSynthesis.speak(u); } catch(e){}
+}
+if('speechSynthesis' in window){
+  loadVoices();
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+}
+
+/* ---------- speech input ---------- */
+var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if(!SR){
+  micBtn.disabled = true;
+  micBtn.title = 'المتصفح ده مش بيدعم الكتابة بالصوت';
+}
+micBtn.addEventListener('click', function(){
+  if(!SR || busy) return;
+  if(listening && rec){ try { rec.stop(); } catch(e){} return; }
+  rec = new SR();
+  rec.lang = langSel.value;
+  rec.interimResults = true;
+  rec.continuous = false;
+  rec.maxAlternatives = 1;
+  var base = input.value.trim();
+  rec.onstart = function(){
+    listening = true; micBtn.classList.add('rec');
+    setStatus('بسمعك... اتكلم عادي، ودوس المايك تاني لو خلصت.');
+    refreshSend();
+  };
+  rec.onresult = function(ev){
+    var t = '';
+    for(var i=ev.resultIndex;i<ev.results.length;i++){ t += ev.results[i][0].transcript; }
+    input.value = (base ? base + ' ' : '') + t.replace(/\s+/g,' ').trim();
+    updateCount();
+  };
+  rec.onerror = function(ev){
+    var e = ev && ev.error;
+    if(e === 'not-allowed' || e === 'service-not-allowed'){
+      setStatus('المتصفح مش مسموح له بالمايك. من كروم: الأيقونة جنب العنوان ← الأذونات ← اسمح بالميكروفون.', true);
+    } else if(e === 'no-speech'){
+      setStatus('مسمعتش حاجة. دوس المايك تاني واتكلم أقرب.', true);
+    } else if(e === 'network'){
+      setStatus('التعرف على الكلام محتاج نت، والنت واقع دلوقتي. اكتب بدل الكلام.', true);
+    } else if(e === 'aborted'){
+      /* user stopped */
+    } else {
+      setStatus('مش عرفت أسمعك (' + e + '). ممكن تكتب بدل الكلام.', true);
+    }
+  };
+  rec.onend = function(){
+    listening = false; micBtn.classList.remove('rec'); refreshSend();
+  };
+  try { rec.start(); }
+  catch(e){ setStatus('مش عرفت أشغل المايك. جرب تاني أو اكتب.', true); }
+});
+
+/* ---------- network ---------- */
+function postJSON(url, payload, ms){
+  return new Promise(function(resolve, reject){
+    var ctrl = ('AbortController' in window) ? new AbortController() : null;
+    var done = false;
+    var timer = setTimeout(function(){
+      if(done) return; done = true;
+      if(ctrl){ try { ctrl.abort(); } catch(e){} }
+      reject(new Error('timeout'));
+    }, ms);
+    var opts = { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) };
+    if(ctrl) opts.signal = ctrl.signal;
+    fetch(url, opts).then(function(r){
+      return r.text().then(function(txt){
+        if(done) return;
+        done = true; clearTimeout(timer);
+        resolve({ ok:r.ok, status:r.status, text:txt || '' });
+      });
+    }).catch(function(err){
+      if(done) return;
+      done = true; clearTimeout(timer);
+      reject(err);
+    });
+  });
+}
+
+function callAI(messages){
+  var payload = { model:'openai-fast', messages:messages, max_tokens:1000 };
+  var first = null;
+  return postJSON(API_OPENAI, payload, 75000).then(function(r1){
+    first = r1;
+    if(r1.ok){
+      var t = r1.text.trim();
+      if(t.charAt(0) === '{'){
+        try {
+          var j = JSON.parse(t);
+          var c = j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+          if(c && c.trim()) return c.trim();
+        } catch(e){}
+      }
+      if(t) return t;
+    }
+    throw new Error('first-failed');
+  }).catch(function(){
+    return postJSON(API_PLAIN, { model:'openai-fast', messages:messages }, 75000).then(function(r2){
+      if(r2.ok && r2.text.trim()) return r2.text.trim();
+      var err = new Error('api');
+      err.status = (r2 && r2.status) || (first && first.status) || 0;
+      throw err;
+    });
+  });
+}
+
+/* ---------- answer ---------- */
+function showAnswer(text){
+  answerBody.textContent = text;
+  answer.classList.add('show');
+}
+$('speak').addEventListener('click', function(){ speak(answerBody.textContent); });
+$('copy').addEventListener('click', function(){
+  var t = answerBody.textContent || '';
+  if(!t) return;
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(function(){ setStatus('اتنسخ.'); }, function(){ setStatus('مش عرفت أنسخ، حدد النص بإيدك.', true); });
+  } else { setStatus('مش عرفت أنسخ، حدد النص بإيدك.', true); }
+});
+$('clear').addEventListener('click', function(){
+  answer.classList.remove('show');
+  answerBody.textContent = '';
+  input.value = '';
+  updateCount();
+  setStatus('');
+  if('speechSynthesis' in window){ try { window.speechSynthesis.cancel(); } catch(e){} }
+});
+
+/* ---------- send ---------- */
+function doSend(){
+  var text = input.value.trim();
+  if(busy) return;
+  if(!text){ setStatus('اكتب سؤالك الأول.', true); input.focus(); return; }
+  if(remaining() <= 0){
+    setStatus('خلص حدك النهاردة (' + DAILY_LIMIT + ' أسئلة). جرب تاني بكرة.', true);
+    return;
+  }
+  if(gapLeft() > 0){
+    setStatus('استنى ' + Math.ceil(gapLeft()/1000) + ' ثانية قبل سؤال جديد.', true);
+    return;
+  }
+  if(mode === 'sum' && text.length < 80){
+    setStatus('النص قصير قوي على التلخيص. الصق نص أطول شوية.', true);
+    return;
+  }
+  if(text.length > MAX_CHARS){
+    setStatus('النص أطول من ' + MAX_CHARS + ' حرف. قصّره شوية.', true);
+    return;
+  }
+
+  var msgs = [{ role:'system', content:SYSTEM }];
+  if(mode === 'sum'){
+    msgs.push({ role:'user', content:
+      'لخّص النص ده بنفس لغته، في نقاط قصيرة وواضحة، واذكر أهم الأرقام والتواريخ لو موجودة. متضيفش معلومات من عندك.\n\nالنص:\n' + text });
+  } else {
+    msgs.push({ role:'user', content:text });
+  }
+
+  busy = true; refreshSend();
+  sendBtn.textContent = 'بيجاوب...';
+  setStatus('المساعد بيفكر...');
+
+  callAI(msgs).then(function(reply){
+    lastTs = Date.now(); saveLast();
+    setUsed(getUsed() + 1);
+    showAnswer(reply);
+    setStatus('تم. فاضل لك ' + remaining() + ' سؤال النهاردة.');
+    if(ttsChk.checked) speak(reply);
+  }).catch(function(err){
+    lastTs = Date.now(); saveLast();
+    var s = err && err.status;
+    if(s === 402 || s === 429){
+      setStatus('الخدمة المجانية مشغولة دلوقتي (حد تاني بيستخدمها). استنى دقيقة وجرب تاني.', true);
+    } else if(s === 413){
+      setStatus('النص طويل على الخدمة المجانية. قصّره شوية وجرب تاني.', true);
+    } else {
+      setStatus('مش قادر أوصل للمساعد دلوقتي. اتأكد من النت وجرب تاني بعد شوية.', true);
+    }
+  }).then(function(){
+    busy = false;
+    sendBtn.textContent = 'ابعت';
+    renderQuota();
+  });
+}
+sendBtn.addEventListener('click', doSend);
+input.addEventListener('input', function(){ updateCount(); });
+input.addEventListener('keydown', function(e){
+  if(e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); doSend(); }
+});
+
+/* ---------- tabs / chips ---------- */
+tabAsk.addEventListener('click', function(){ setMode('ask'); });
+tabSum.addEventListener('click', function(){ setMode('sum'); });
+Array.prototype.forEach.call(document.querySelectorAll('.chips button'), function(b){
+  b.addEventListener('click', function(){
+    setMode('ask');
+    input.value = b.getAttribute('data-fill') || '';
+    updateCount();
+    input.focus();
+  });
+});
+
+/* ---------- cooldown ticker ---------- */
+function tick(){
+  var g = gapLeft();
+  if(g > 0 && !busy){
+    setStatus('استنى ' + Math.ceil(g/1000) + ' ثانية قبل سؤال جديد (الخدمة المجانية بتسمح بسؤال كل ٤٥ ثانية).');
+  }
+  refreshSend();
+}
+
+/* ---------- install (PWA) ---------- */
+var deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', function(e){
+  e.preventDefault();
+  deferredPrompt = e;
+  installBox.classList.add('show');
+});
+installBtn.addEventListener('click', function(){
+  if(!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(function(){
+    deferredPrompt = null;
+    installBox.classList.remove('show');
+  }, function(){
+    deferredPrompt = null;
+  });
+});
+window.addEventListener('appinstalled', function(){
+  deferredPrompt = null;
+  installBox.classList.remove('show');
+  setStatus('اتثبت على الشاشة. افتحه من الأيقونة.');
+});
+
+/* ---------- service worker ---------- */
+if('serviceWorker' in navigator){
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  });
+}
+
+/* ---------- boot ---------- */
+loadLast();
+setMode('ask');
+renderQuota();
+tick();
+tickTimer = setInterval(tick, 1000);
+if(remaining() <= 0){
+  setStatus('خلص حدك النهاردة (' + DAILY_LIMIT + ' أسئلة). جرب تاني بكرة.', true);
+}
+})();
+</script>
+</body>
+</html>
