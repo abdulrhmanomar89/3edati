@@ -129,6 +129,9 @@ textarea:focus{border-color:#3a3b40}
 .send[disabled]{opacity:.45;cursor:not-allowed}
 .send svg{width:20px;height:20px}
 .mic[disabled]{opacity:.45}
+.queueNote{font-size:11.5px;color:var(--gold);margin-top:6px;letter-spacing:.2px}
+.send.count{background:#1c1b17;border-color:var(--gold-2);color:var(--gold)}
+.send.count .cd{font-size:14px;font-weight:700}
 .statusline{font-size:12.5px;color:var(--muted);min-height:16px;padding:6px 4px 0;text-align:center}
 .statusline.err{color:#e08a7c}
 
@@ -296,7 +299,8 @@ var chat=$('chat'), empty=$('empty'), input=$('input'), sendBtn=$('send'), micBt
     statusEl=$('status'), sheet=$('sheet'), quota=$('quota'), msgCount=$('msgCount'),
     ttsChk=$('tts'), voiceHelp=$('voiceHelp'), installBtn=$('installBtn');
 
-var mode='ask', busy=false, listening=false, rec=null, lastTs=0;
+var mode='ask', busy=false, listening=false, rec=null, lastTs=0, pending=null;
+var SEND_ICON = null;
 var mem = { name:'', work:'', goals:'', prefs:'' };
 var history = [];
 
@@ -349,7 +353,7 @@ function renderQuota(){
   refreshSend();
 }
 function refreshSend(){
-  sendBtn.disabled = busy || remaining() <= 0 || gapLeft() > 0 || listening || !input.value.trim();
+  sendBtn.disabled = busy || remaining() <= 0 || listening || !!pending || (!input.value.trim() && !pending);
 }
 function setMode(m){
   if(!MODES[m]) m='ask';
@@ -575,40 +579,78 @@ function autoGrow(){
   input.style.height='auto';
   input.style.height=Math.min(130, input.scrollHeight)+'px';
 }
-function doSend(){
-  var text=input.value.trim();
-  if(busy) return;
-  if(!text){ input.focus(); return; }
-  if(remaining()<=0){ setStatus('خلص حدك النهاردة ('+DAILY_LIMIT+' سؤال). جرب تاني بكرة.', true); return; }
-  if(gapLeft()>0){ setStatus('استنى '+Math.ceil(gapLeft()/1000)+' ثانية قبل رسالة جديدة.', true); return; }
-  if(mode==='sum' && text.length<80){ setStatus('النص قصير قوي على التلخيص.', true); return; }
-  if(mode==='fix' && text.length<8){ setStatus('اكتب جملة إنجليزي أطول شوية.', true); return; }
-  if(text.length>MAX_CHARS){ setStatus('النص أطول من '+MAX_CHARS+' حرف.', true); return; }
+function renderCountdown(){
+  var g = gapLeft();
+  if(pending){
+    if(g <= 0){
+      var p = pending; pending = null;
+      sendNow(p.text, p.mode);
+      return;
+    }
+    pending.note.textContent = 'هيتبعت بعد ' + Math.ceil(g/1000) + ' ثانية';
+    sendBtn.innerHTML = '<span class="cd">' + Math.ceil(g/1000) + '</span>';
+    sendBtn.classList.add('count');
+    return;
+  }
+  if(!busy && sendBtn.classList.contains('count')){
+    sendBtn.innerHTML = SEND_ICON;
+    sendBtn.classList.remove('count');
+  }
+}
 
-  addMsg('me', text);
-  input.value=''; autoGrow(); refreshSend();
+function sendNow(text, m){
   addTyping();
-  busy=true; setStatus(''); refreshSend();
+  busy = true; setStatus(''); refreshSend();
 
-  var msgs=[{role:'system', content:BASE_SYSTEM.join(' ')}];
-  msgs.push({role:'user', content:buildPrompt(mode, text)});
+  var msgs = [{ role:'system', content:BASE_SYSTEM.join(' ') }];
+  msgs.push({ role:'user', content:buildPrompt(m, text) });
 
-  callAI(msgs, (mode==='sum'||mode==='fix')?900:450).then(function(reply){
+  callAI(msgs, (m==='sum'||m==='fix')?900:450).then(function(reply){
     dropTyping();
-    lastTs=Date.now(); saveLast(); setUsed(getUsed()+1);
-    var bubble=addMsg('bot','');
+    lastTs = Date.now(); saveLast(); setUsed(getUsed()+1);
+    var bubble = addMsg('bot','');
     typeOut(bubble, reply, function(){ if(ttsChk.checked) speak(reply); });
     renderQuota(); msgCount.textContent = chat.querySelectorAll('.msg').length + ' رسالة';
   }).catch(function(err){
     dropTyping();
-    lastTs=Date.now(); saveLast();
-    var s=err&&err.status;
+    lastTs = Date.now(); saveLast();
+    var s = err && err.status;
     if(s===402||s===429) addMsg('sys','الخدمة المجانية مشغولة دلوقتي. استنى دقيقة وجرب تاني.');
     else if(s===413) addMsg('sys','النص طويل على الخدمة المجانية، قصّره شوية.');
     else addMsg('sys','مش قادر أوصل للمساعد دلوقتي. اتأكد من النت وجرب تاني.');
   }).then(function(){
-    busy=false; renderQuota();
+    busy = false;
+    sendBtn.innerHTML = SEND_ICON;
+    sendBtn.classList.remove('count');
+    renderQuota();
   });
+}
+
+function doSend(){
+  var text = input.value.trim();
+  if(busy || pending) return;
+  if(!text){ input.focus(); return; }
+  if(remaining() <= 0){ setStatus('خلص حدك النهاردة ('+DAILY_LIMIT+' سؤال). جرب تاني بكرة.', true); return; }
+  if(mode==='sum' && text.length < 80){ setStatus('النص قصير قوي على التلخيص.', true); return; }
+  if(mode==='fix' && text.length < 8){ setStatus('اكتب جملة إنجليزي أطول شوية.', true); return; }
+  if(text.length > MAX_CHARS){ setStatus('النص أطول من '+MAX_CHARS+' حرف.', true); return; }
+
+  var m = mode;
+  var bubble = addMsg('me', text);
+  input.value=''; autoGrow(); setStatus('');
+
+  if(gapLeft() > 0){
+    var note = document.createElement('div');
+    note.className = 'queueNote';
+    note.textContent = 'هيتبعت بعد ' + Math.ceil(gapLeft()/1000) + ' ثانية';
+    bubble.parentNode.appendChild(note);
+    pending = { text:text, mode:m, note:note };
+    renderCountdown();
+    refreshSend();
+    return;
+  }
+
+  sendNow(text, m);
 }
 sendBtn.addEventListener('click', doSend);
 input.addEventListener('input', function(){ autoGrow(); refreshSend(); });
@@ -728,9 +770,7 @@ window.addEventListener('appinstalled', function(){ installBtn.hidden=true; });
 
 /* ---------- ticker ---------- */
 function tick(){
-  var g=gapLeft();
-  if(g>0 && !busy) setStatus('استنى '+Math.ceil(g/1000)+' ثانية قبل رسالة جديدة.');
-  else if(!busy && statusEl.textContent.indexOf('استنى')===0) setStatus('');
+  renderCountdown();
   refreshSend();
 }
 
@@ -741,6 +781,7 @@ if('serviceWorker' in navigator){
 
 /* ---------- boot ---------- */
 loadLast(); loadMem(); fillMemFields();
+SEND_ICON = sendBtn.innerHTML;
 setMode('ask'); renderQuota(); autoGrow();
 setInterval(tick, 1000);
 if(remaining()<=0) setStatus('خلص حدك النهاردة، جرب تاني بكرة.', true);
