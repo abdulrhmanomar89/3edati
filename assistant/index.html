@@ -198,6 +198,7 @@ var BASE_SYSTEM = [
 'لو الطلب مش واضح، اسأل سؤال توضيحي واحد قصير.',
 'متطلبش كلمات مرور ولا أرقام بطاقات ولا أي بيانات حساسة.',
 'لو الطلب غير قانوني أو مؤذي، اعتذر في سطر وقترح بديل مفيد.',
+'اكتب بالعربي المصري بس. ممنوع أي كلمة من لغة تانية إلا لو المستخدم كتب إنجليزي.',
 'متقولش انك موديل معين ولا تذكر شركات.'
 ];
 
@@ -500,7 +501,9 @@ function postJSON(url, payload, ms){
 }
 
 function callAI(messages){
-  var payload = { model:'openai-fast', messages:messages, max_tokens:1000 };
+  var budget = 450;
+  try { if(globalThis.__askBudget) budget = globalThis.__askBudget; } catch(e){}
+  var payload = { model:'openai-fast', messages:messages, max_tokens:budget };
   var first = null;
   return postJSON(API_OPENAI, payload, 75000).then(function(r1){
     first = r1;
@@ -579,6 +582,7 @@ function doSend(){
   }
 
   var msgs = [{ role:'system', content:buildSystem() }];
+  try { globalThis.__askBudget = (mode === 'sum' || mode === 'fix') ? 900 : 450; } catch(e){}
   msgs.push({ role:'user', content:buildPrompt(mode, text) });
 
   busy = true; refreshSend();
