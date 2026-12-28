@@ -2,7 +2,7 @@
    بيخلي الصفحة تشتغل كتطبيق متثبت، وبيسرّع الفتح.
    طلبات الذكاء الاصطناعي (نطاق تاني) بتعدي على النت مباشرة ومش بتتخزن. */
 
-var CACHE = '3edati-assistant-v2';
+var CACHE = '3edati-assistant-v3';
 var SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function(e){
