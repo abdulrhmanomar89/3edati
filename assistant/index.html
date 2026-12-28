@@ -165,9 +165,51 @@ textarea:focus{border-color:#3a3b40}
 .sheet ol{margin:6px 0 0;padding-inline-start:18px}
 .switch{display:flex;align-items:center;justify-content:space-between;font-size:14.5px;margin:10px 0}
 .switch input{width:auto;margin:0}
+
+/* invite gate */
+.gate{position:fixed;inset:0;z-index:40;overflow:auto;background:radial-gradient(120% 80% at 50% 0%,#15130d 0%,#0a0a0b 62%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:26px 20px calc(26px + env(safe-area-inset-bottom));text-align:center}
+.gate[hidden]{display:none}
+.gate img{width:86px;height:86px;border-radius:22px;border:1px solid #2b2417;box-shadow:0 12px 34px rgba(0,0,0,.55)}
+.gate .gname{margin:14px 0 0;font-size:30px;font-weight:800;letter-spacing:2px;color:var(--gold)}
+.gate .gtag{margin:2px 0 20px;font-size:13px;color:var(--muted);letter-spacing:1px}
+.gate .glead{max-width:340px;margin:0 0 16px;font-size:15px;color:#cfc7b4;line-height:1.6}
+.gate form{width:100%;max-width:360px;display:flex;flex-direction:column;gap:10px}
+.gate input{width:100%;text-align:center;font-size:18px;letter-spacing:2px;padding:14px 16px;border-radius:14px;border:1px solid #332b1b;background:#14130f;color:var(--ink);font-family:inherit;direction:ltr}
+.gate input:focus{outline:none;border-color:var(--gold-2);box-shadow:0 0 0 3px rgba(217,180,90,.12)}
+.gate .gbtn{padding:14px 16px;border-radius:14px;border:0;background:linear-gradient(180deg,#e2bf67,#b8902f);color:#1a1408;font-weight:800;font-size:16px}
+.gate .gbtn[disabled]{opacity:.55}
+.gate .gerr{min-height:22px;margin:10px 0 0;font-size:14px;color:var(--danger)}
+.gate .gfine{margin-top:16px;font-size:12px;color:#6f6b62;max-width:340px;line-height:1.6}
+.codes{margin:14px 0 0;display:flex;flex-direction:column;gap:8px;width:100%;max-width:360px}
+.codes .cd{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#14130f;border:1px solid #332b1b;border-radius:12px;padding:10px 12px}
+.codes .cd b{font-family:ui-monospace,Menlo,monospace;font-size:16px;letter-spacing:1px;direction:ltr;color:var(--gold)}
+.codes .cd button{border:1px solid #332b1b;background:#191712;border-radius:9px;padding:6px 10px;font-size:12.5px;color:#cfc7b4}
 </style>
 </head>
 <body>
+<div class="gate" id="gate" hidden>
+  <img src="icon-192.png" alt="Kemet">
+  <div class="gname">Kemet</div>
+  <div class="gtag">بيفهمك</div>
+
+  <div id="gateStep1" style="width:100%;display:flex;flex-direction:column;align-items:center">
+    <p class="glead">التطبيق بالدعوة بس. اكتب الكود اللي وصلك.</p>
+    <form id="gateForm">
+      <input id="gateCode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="NILE-44UDD" maxlength="20">
+      <button class="gbtn" id="gateBtn" type="submit">افتح</button>
+    </form>
+    <p class="gerr" id="gateErr"></p>
+    <p class="gfine">كل كود بيفتح لتليفون واحد، وأول ما يفتح على تليفونك مش هيسألك تاني.</p>
+  </div>
+
+  <div id="gateStep2" hidden style="width:100%;display:flex;flex-direction:column;align-items:center">
+    <p class="glead">أهلاً بيك في Kemet. دي <b>٥ كروت</b> تقدر تدّيها لأصحابك، وكل كود بيفتح لواحد بس:</p>
+    <div class="codes" id="myCodes"></div>
+    <p class="gerr" id="copyMsg" style="color:#8fbf8f"></p>
+    <button class="gbtn" id="gateStart" type="button" style="width:100%;max-width:360px;margin-top:14px">يلا نتكلم</button>
+  </div>
+</div>
+
 <div class="app">
   <header class="top">
     <div class="brand"><span class="name">Kemet</span><span class="tag">بيفهمك</span></div>
@@ -232,6 +274,7 @@ textarea:focus{border-color:#3a3b40}
     <div class="meta"><span>حدك اليومي</span><span id="quota">—</span></div>
     <div class="meta"><span>المحادثة</span><span id="msgCount">—</span></div>
     <div class="row">
+      <button type="button" class="btn" id="myCodesBtn">كروت الدعوة بتاعتي</button>
       <button type="button" class="btn" id="installBtn" hidden>ثبّت Kemet على الشاشة</button>
       <button type="button" class="btn danger" id="clearChat">امسح المحادثة</button>
       <button type="button" class="btn" id="closeSheet">اقفل</button>
@@ -268,6 +311,9 @@ var GAP_MS = 45000;
 var MAX_CHARS = 12000;
 var API_OPENAI = 'https://text.pollinations.ai/openai';
 var API_PLAIN = 'https://text.pollinations.ai/';
+var WORKER = 'https://kemet-ai.suezjobs-bot.workers.dev';
+var TOKEN_KEY = 'kemet.token';
+var CODES_KEY = 'kemet.mycodes';
 var KEY_USED = '3edati.assistant.used.';
 var KEY_LAST = '3edati.assistant.last';
 var MEM_KEY = '3edati.assistant.memory';
@@ -297,7 +343,77 @@ var MODES = {
 function $(id){ return document.getElementById(id); }
 var chat=$('chat'), empty=$('empty'), input=$('input'), sendBtn=$('send'), micBtn=$('mic'),
     statusEl=$('status'), sheet=$('sheet'), quota=$('quota'), msgCount=$('msgCount'),
-    ttsChk=$('tts'), voiceHelp=$('voiceHelp'), installBtn=$('installBtn');
+    ttsChk=$('tts'), voiceHelp=$('voiceHelp'), installBtn=$('installBtn'),
+    gate=$('gate'), gateForm=$('gateForm'), gateCode=$('gateCode'), gateBtn=$('gateBtn'),
+    gateErr=$('gateErr'), gateStep1=$('gateStep1'), gateStep2=$('gateStep2'),
+    myCodesEl=$('myCodes'), gateStart=$('gateStart'), copyMsg=$('copyMsg');
+
+function getToken(){ try{ return localStorage.getItem(TOKEN_KEY)||''; }catch(e){ return ''; } }
+function setToken(t){ try{ localStorage.setItem(TOKEN_KEY, t); }catch(e){} }
+function clearToken(){ try{ localStorage.removeItem(TOKEN_KEY); }catch(e){} }
+function getMyCodes(){ try{ return JSON.parse(localStorage.getItem(CODES_KEY)||'[]')||[]; }catch(e){ return []; } }
+function setMyCodes(a){ try{ localStorage.setItem(CODES_KEY, JSON.stringify(a||[])); }catch(e){} }
+
+function showGate(step){
+  gate.hidden=false;
+  document.querySelector('.app').style.display='none';
+  gateStep1.hidden=(step!==1);
+  gateStep2.hidden=(step!==2);
+  if(step===1){ gateErr.textContent=''; setTimeout(function(){ try{ gateCode.focus(); }catch(e){} }, 150); }
+}
+function unlockApp(){
+  gate.hidden=true;
+  document.querySelector('.app').style.display='';
+}
+function renderMyCodes(list){
+  myCodesEl.innerHTML='';
+  (list||[]).forEach(function(c){
+    var row=document.createElement('div'); row.className='cd';
+    var b=document.createElement('b'); b.textContent=c;
+    var btn=document.createElement('button'); btn.type='button'; btn.textContent='انسخ';
+    btn.addEventListener('click', function(){
+      var done=function(){ copyMsg.textContent='اتنسخ: '+c; };
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(c).then(done, function(){ copyMsg.textContent='مش قادر أنسخ، حدد الكود بصباعك وانسخه.'; });
+      } else { copyMsg.textContent='مش قادر أنسخ، حدد الكود بصباعك وانسخه.'; }
+    });
+    row.appendChild(b); row.appendChild(btn);
+    myCodesEl.appendChild(row);
+  });
+}
+function redeemCode(code){
+  gateBtn.disabled=true; gateErr.textContent=''; copyMsg.textContent='';
+  postJSON(WORKER+'/auth', { code: code }, 25000).then(function(r){
+    gateBtn.disabled=false;
+    var j=null; try{ j=JSON.parse(r.text||'{}'); }catch(e){}
+    if(j && j.ok && j.token){
+      setToken(j.token);
+      setMyCodes(j.codes||[]);
+      renderMyCodes(j.codes||[]);
+      showGate(2);
+    } else if(j && j.error==='used'){
+      gateErr.textContent='الكود ده اتستخدم قبل كده. كل كود بيفتح مرة واحدة بس.';
+    } else if(j && j.error==='invalid'){
+      gateErr.textContent='الكود غلط. راجع الحروف وجرب تاني.';
+    } else {
+      gateErr.textContent='مش قادر أوصل للسيرفر دلوقتي. اتأكد من النت وجرب تاني.';
+    }
+  }).catch(function(){
+    gateBtn.disabled=false;
+    gateErr.textContent='مش قادر أوصل للسيرفر دلوقتي. اتأكد من النت وجرب تاني.';
+  });
+}
+if(gateForm){
+  gateForm.addEventListener('submit', function(e){
+    e.preventDefault();
+    var code=(gateCode.value||'').trim().toUpperCase();
+    if(!code){ gateErr.textContent='اكتب الكود الأول.'; return; }
+    redeemCode(code);
+  });
+}
+if(gateStart){
+  gateStart.addEventListener('click', function(){ unlockApp(); try{ input.focus(); }catch(e){} });
+}
 
 var mode='ask', busy=false, listening=false, rec=null, lastTs=0, pending=null;
 var SEND_ICON = null;
@@ -518,7 +634,7 @@ micBtn.addEventListener('click', function(){
 });
 
 /* ---------- network ---------- */
-function postJSON(url, payload, ms){
+function postJSON(url, payload, ms, headers){
   return new Promise(function(resolve, reject){
     var ctrl=('AbortController' in window)?new AbortController():null;
     var done=false;
@@ -527,7 +643,9 @@ function postJSON(url, payload, ms){
       if(ctrl){ try{ ctrl.abort(); }catch(e){} }
       reject(new Error('timeout'));
     }, ms);
-    var opts={method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)};
+    var h={'Content-Type':'application/json'};
+    if(headers){ for(var k in headers){ if(Object.prototype.hasOwnProperty.call(headers,k)) h[k]=headers[k]; } }
+    var opts={method:'POST', headers:h, body:JSON.stringify(payload)};
     if(ctrl) opts.signal=ctrl.signal;
     fetch(url, opts).then(function(r){
       return r.text().then(function(txt){
@@ -540,7 +658,20 @@ function postJSON(url, payload, ms){
     });
   });
 }
-function callAI(messages, budget){
+function callWorker(messages, budget){
+  var token=getToken();
+  if(!token){ var e0=new Error('invite'); e0.status=401; return Promise.reject(e0); }
+  return postJSON(WORKER+'/chat', { messages:messages, token:token, budget:budget }, 60000, {'X-Kemet-Token':token}).then(function(r){
+    var j=null; try{ j=JSON.parse(r.text||'{}'); }catch(e){}
+    if(r.ok && j && j.text) return j.text;
+    var err=new Error('worker');
+    if(j && j.error==='invite'){ err.status=401; }
+    else if(j && j.error==='quota'){ err.status=429; }
+    else { err.status=r.status||0; }
+    throw err;
+  });
+}
+function callPollinations(messages, budget){
   var payload={model:'openai-fast', messages:messages, max_tokens:budget, temperature:0.35};
   var first=null;
   return postJSON(API_OPENAI, payload, 75000).then(function(r1){
@@ -566,6 +697,12 @@ function callAI(messages, budget){
     });
   });
 }
+function callAI(messages, budget){
+  return callWorker(messages, budget).catch(function(err){
+    if(err && err.status===401) throw err;
+    return callPollinations(messages, budget);
+  });
+}
 function buildPrompt(m, text){
   var pre=memPrefix();
   if(m==='sum') return pre+'لخّص النص ده بنفس لغته، في نقاط قصيرة وواضحة، واذكر أهم الأرقام والتواريخ لو موجودة. متضيفش معلومات من عندك.\n\nالنص:\n'+text;
@@ -582,7 +719,7 @@ function autoGrow(){
 function renderCountdown(){
   var g = gapLeft();
   if(pending){
-    if(g <= 0){
+    if(g <= 0 && !busy){
       var p = pending; pending = null;
       sendNow(p.text, p.mode);
       return;
@@ -615,7 +752,12 @@ function sendNow(text, m){
     dropTyping();
     lastTs = Date.now(); saveLast();
     var s = err && err.status;
-    if(s===402||s===429) addMsg('sys','الخدمة المجانية مشغولة دلوقتي. استنى دقيقة وجرب تاني.');
+    if(s===401){
+      clearToken();
+      addMsg('sys','الدخول خلص أو الكود مبقاش شغال. اكتب الكود تاني.');
+      showGate(1);
+    }
+    else if(s===402||s===429) addMsg('sys','الخدمة المجانية مشغولة دلوقتي. استنى دقيقة وجرب تاني.');
     else if(s===413) addMsg('sys','النص طويل على الخدمة المجانية، قصّره شوية.');
     else addMsg('sys','مش قادر أوصل للمساعد دلوقتي. اتأكد من النت وجرب تاني.');
   }).then(function(){
@@ -628,7 +770,7 @@ function sendNow(text, m){
 
 function doSend(){
   var text = input.value.trim();
-  if(busy || pending) return;
+  if(pending) return;
   if(!text){ input.focus(); return; }
   if(remaining() <= 0){ setStatus('خلص حدك النهاردة ('+DAILY_LIMIT+' سؤال). جرب تاني بكرة.', true); return; }
   if(mode==='sum' && text.length < 80){ setStatus('النص قصير قوي على التلخيص.', true); return; }
@@ -639,7 +781,7 @@ function doSend(){
   var bubble = addMsg('me', text);
   input.value=''; autoGrow(); setStatus('');
 
-  if(gapLeft() > 0){
+  if(busy || gapLeft() > 0){
     var note = document.createElement('div');
     note.className = 'queueNote';
     note.textContent = 'هيتبعت بعد ' + Math.ceil(gapLeft()/1000) + ' ثانية';
@@ -674,6 +816,13 @@ Array.prototype.forEach.call(document.querySelectorAll('.sugg button'), function
 function openSheet(){ fillMemFields(); renderQuota(); msgCount.textContent = chat.querySelectorAll('.msg').length+' رسالة'; sheet.hidden=false; }
 function closeSheet(){ sheet.hidden=true; }
 $('menuBtn').addEventListener('click', openSheet);
+$('myCodesBtn').addEventListener('click', function(){
+  var list=getMyCodes();
+  closeSheet();
+  renderMyCodes(list);
+  copyMsg.textContent = list.length ? '' : 'الكود بتاعك مفتوح على التليفون ده، بس مفيش كروت محفوظة هنا.';
+  showGate(2);
+});
 $('closeSheet').addEventListener('click', closeSheet);
 sheet.addEventListener('click', function(e){ if(e.target===sheet) closeSheet(); });
 
@@ -784,6 +933,7 @@ loadLast(); loadMem(); fillMemFields();
 SEND_ICON = sendBtn.innerHTML;
 setMode('ask'); renderQuota(); autoGrow();
 setInterval(tick, 1000);
+if(!getToken()) showGate(1); else unlockApp();
 if(remaining()<=0) setStatus('خلص حدك النهاردة، جرب تاني بكرة.', true);
 })();
 </script>
