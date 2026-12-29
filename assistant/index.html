@@ -683,6 +683,7 @@ function callWorker(messages, budget){
     if(r.ok && j && j.text) return j.text;
     var err=new Error('worker');
     if(j && j.error==='invite'){ err.status=401; }
+    else if(j && j.error==='cap'){ err.status=429; err.cap=true; }
     else if(j && j.error==='quota'){ err.status=429; }
     else { err.status=r.status||0; }
     throw err;
@@ -717,6 +718,7 @@ function callPollinations(messages, budget){
 function callAI(messages, budget){
   return callWorker(messages, budget).catch(function(err){
     if(err && err.status===401) throw err;
+    if(err && err.cap) throw err;
     return callPollinations(messages, budget);
   });
 }
@@ -769,7 +771,10 @@ function sendNow(text, m){
     dropTyping();
     lastTs = Date.now(); saveLast();
     var s = err && err.status;
-    if(s===401){
+    if(err && err.cap){
+      addMsg('sys','Kemet وصل لحد الأسئلة بتاع النهاردة. جرّب تاني بكرة، أو استخدم الردود الجاهزة في القائمة.');
+    }
+    else if(s===401){
       clearToken();
       addMsg('sys','الدخول خلص أو الكود مبقاش شغال. اكتب الكود تاني.');
       showGate(1);
